@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const calls = ['init', 'catalog', 'devices', 'plan', 'create', 'cancelInstall', 'accel', 'start', 'stop', 'remove', 'action', 'screen', 'pickProject', 'runApp', 'cancelBuild', 'pickFolder', 'select', 'connectStudio', 'shortcut', 'studioState', 'showPlugin', 'help', 'helpStatus', 'helpModel', 'helpGuide', 'helpAsk', 'helpStop', 'helpPull', 'helpSite'];
+const calls = ['init', 'catalog', 'devices', 'plan', 'create', 'cancelInstall', 'accel', 'start', 'stop', 'remove', 'action', 'screen', 'pickProject', 'runApp', 'cancelBuild', 'pickFolder', 'select', 'connectStudio', 'shortcut', 'studioState', 'showPlugin', 'help', 'helpStatus', 'helpModel', 'helpGuide', 'helpAsk', 'helpStop', 'helpSetup', 'helpSite'];
 const api = {};
 for (const c of calls) {
   api[c] = async (arg) => {

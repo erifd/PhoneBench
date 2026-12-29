@@ -111,5 +111,6 @@ Phones are drawn to scale and the holes in the wall are 1 cm apart. The window s
 
 ## The AI helper
 Ask the cat opens a chat. It uses Ollama, a free program that runs AI models on your own PC. There is no account and no cost, and your questions and log stay on your PC.
+If Ollama is missing, click Install Ollama and Llama in the chat. Phonebench downloads both from their makers, about 4 GB, and sets them up. Pause keeps what was downloaded. It needs about 9 GB of free disk space.
 Answers are based on this guide, but the AI is small and can be wrong. Without Ollama, the chat shows the matching part of this guide instead.
 Pick a different model in the menu at the top of the chat. Bigger models answer better but more slowly.

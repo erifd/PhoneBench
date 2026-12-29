@@ -391,7 +391,7 @@ $('create').addEventListener('input', (e) => { if (e.target.matches('input:not([
 let ai = { state: 'loading', models: [] };
 let asking = 0; // id of the question being answered
 let asked = 0;
-let pulling = false;
+let settingUp = false;
 const chat = [];
 const IDEAS = ['How do I run my app?', 'How do I connect Android Studio?', 'Why is my phone slow?'];
 
@@ -411,13 +411,15 @@ function showAi() {
   box.hidden = ai.state === 'ready' || ai.state === 'loading';
   $('ai-model').replaceChildren(...ai.models.map((m) => el('option', { value: m, textContent: m.replace(/:latest$/, '') })));
   if (ai.model) $('ai-model').value = ai.model;
-  if (ai.state === 'missing') {
-    text.textContent = 'For AI answers, install Ollama. It is free, needs no account and runs on this PC. Until then I can look things up in the guide.';
-    button.textContent = 'Get Ollama';
-  } else if (ai.state === 'empty') {
-    text.textContent = `Ollama is ready but has no AI model yet. The download is free, about ${ai.offer.size}.`;
-    button.textContent = pulling ? 'Stop download' : `Download ${ai.offer.name}`;
+  const size = `about ${ai.offer?.gb.toFixed(1)} GB`;
+  if (!settingUp) {
+    text.textContent = ai.state === 'missing'
+      ? `For AI answers I need Ollama and its Llama model. Both are free, need no account and run on this PC. The download is ${size}. Until then I can look things up in the guide.`
+      : `Ollama is ready but has no AI model yet. Llama is free, ${size} to download.`;
   }
+  button.textContent = settingUp ? 'Pause' : ai.state === 'missing' ? 'Install Ollama and Llama' : 'Download Llama';
+  button.hidden = ai.state === 'missing' && !ai.canInstall;
+  $('ai-site').hidden = settingUp || ai.state !== 'missing';
   $('ai-send').textContent = asking ? 'Stop' : 'Ask';
   const ideas = asking || chat.length > 6 ? [] : [...(errorLines() ? ['Explain the last error'] : []), ...(chat.length ? [] : IDEAS)];
   $('chips').replaceChildren(...ideas.map((q) => el('button', { textContent: q, onclick: () => askAi(q) })));
@@ -484,27 +486,36 @@ async function askAi(question) {
 }
 let onAnswer = () => {};
 bench.onAi((m) => {
-  if (!m.pull) { onAnswer(m); return; }
-  const bar = document.querySelector('#ai-setup progress');
-  if (m.pull.total) bar.value = m.pull.done / m.pull.total; else bar.removeAttribute('value');
+  if (!m.setup) { onAnswer(m); return; }
+  const p = m.setup;
+  const box = $('ai-setup');
+  const bar = box.querySelector('progress');
+  box.querySelector('p').textContent = `Step ${p.step} of 2. ${p.text}${p.total ? `: ${gb(p.done)} of ${gb(p.total)}` : '. This can take a few minutes.'}`;
+  if (p.total) bar.value = p.done / p.total; else bar.removeAttribute('value');
+  box.querySelector('button').disabled = !!p.busy; // an install can't be stopped halfway
 });
 $('ai-form').onsubmit = (e) => { e.preventDefault(); if (asking) bench.helpStop(); else askAi($('ai-q').value.trim()); };
 $('ai-model').onchange = () => { ai.model = $('ai-model').value; bench.helpModel(ai.model); pet.show('chip'); };
 $('ai-guide').onclick = async () => { const first = (await bench.helpGuide()).map(docBox)[0]; first.scrollIntoView(); pet.show('search'); };
 $('ai-close').onclick = () => $('chat').close();
 $('chat').addEventListener('close', () => { if (asking) bench.helpStop(); });
+$('ai-site').onclick = () => bench.helpSite();
 document.querySelector('#ai-setup button').onclick = async () => {
-  if (ai.state === 'missing') { bench.helpSite(); return; }
-  if (pulling) { bench.helpStop(); return; }
-  pulling = true;
-  const bar = document.querySelector('#ai-setup progress');
-  bar.removeAttribute('value');
-  bar.hidden = false;
+  if (settingUp) { bench.helpStop(); return; }
+  settingUp = true;
+  const box = $('ai-setup');
+  box.querySelector('p').textContent = 'Getting ready.';
+  box.querySelector('progress').removeAttribute('value');
+  box.querySelector('progress').hidden = false;
   showAi();
-  try { await bench.helpPull(); } catch (e) { bubble(`The download failed: ${e.message}`, 'bad'); }
-  pulling = false;
-  bar.hidden = true;
-  checkAi();
+  pet.show('crate');
+  let done = false;
+  try { done = await bench.helpSetup(); } catch (e) { bubble(`The AI setup stopped: ${e.message}`, 'bad'); pet.show('fail'); }
+  settingUp = false;
+  box.querySelector('progress').hidden = true;
+  box.querySelector('button').disabled = false;
+  await checkAi();
+  if (done && ai.state === 'ready') { bubble('The AI is ready. Ask me anything!'); pet.show('win'); }
 };
 
 /* ---- Settings and startup ---- */

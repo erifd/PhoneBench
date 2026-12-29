@@ -187,3 +187,4 @@ progress::-webkit-progress-value { background: repeating-linear-gradient(90deg, 
 progress:indeterminate { background: repeating-linear-gradient(90deg, #6cb552 0 16px, var(--field) 16px 32px); animation: slide .8s steps(8) infinite; }
 @keyframes slide { to { background-position: 32px 0; } }
 @media (prefers-reduced-motion: reduce) { .load b, progress:indeterminate { animation: none; } #pet p { animation: none !important; } .look { animation: none; background: #ffb03a; } }
+#ai-setup:not([hidden]) ~ #talk { height: min(170px, 22vh); }

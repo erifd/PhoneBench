@@ -248,7 +248,7 @@ const api = {
   helpGuide: (question) => (question ? helper.search(String(question), 1) : helper.sections),
   helpAsk: (q) => helper.ask(q, (text) => send('ai', { id: q.id, text })),
   helpStop: () => helper.stop(),
-  helpPull: () => helper.pull((p) => send('ai', { pull: p })),
+  helpSetup: () => helper.setup((p) => send('ai', { setup: p })),
   helpSite: () => shell.openExternal('https://ollama.com/download'),
   help: () => shell.openExternal('https://developer.android.com/studio/run/emulator-acceleration'),
 };
