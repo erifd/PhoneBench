@@ -1,0 +1,16 @@
+<idea-plugin>
+  <id>local.phonebench.studio</id>
+  <name>Phonebench</name>
+  <version>1.0.0</version>
+  <vendor>Phonebench</vendor>
+  <description><![CDATA[Connects Android Studio to the Phonebench app. Build your project here and run it on a phone in Phonebench.]]></description>
+  <idea-version since-build="252"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.gradle</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <toolWindow id="Phonebench" anchor="right" icon="/icons/phonebench.svg" factoryClass="local.phonebench.PanelFactory"/>
+    <configurationType implementation="local.phonebench.PhoneRunType"/>
+    <postStartupActivity implementation="local.phonebench.Setup"/>
+    <notificationGroup id="Phonebench" displayType="BALLOON"/>
+  </extensions>
+</idea-plugin>

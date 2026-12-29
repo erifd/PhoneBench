@@ -1,0 +1,194 @@
+[
+ {
+  "brand": "Google",
+  "name": "Pixel 11",
+  "width": 1080,
+  "height": 2424,
+  "density": 420,
+  "inches": 6.3
+ },
+ {
+  "brand": "Google",
+  "name": "Pixel 11 Pro",
+  "width": 1280,
+  "height": 2856,
+  "density": 480,
+  "inches": 6.3
+ },
+ {
+  "brand": "Google",
+  "name": "Pixel 11 Pro XL",
+  "width": 1344,
+  "height": 2992,
+  "density": 480,
+  "inches": 6.8
+ },
+ {
+  "brand": "Google",
+  "name": "Pixel 10",
+  "width": 1080,
+  "height": 2424,
+  "density": 420,
+  "inches": 6.3
+ },
+ {
+  "brand": "Google",
+  "name": "Pixel 10 Pro Fold (open)",
+  "width": 2076,
+  "height": 2152,
+  "density": 390,
+  "inches": 8.0
+ },
+ {
+  "brand": "Google",
+  "name": "Pixel 9a",
+  "width": 1080,
+  "height": 2424,
+  "density": 420,
+  "inches": 6.3
+ },
+ {
+  "brand": "Google",
+  "name": "Pixel 8",
+  "width": 1080,
+  "height": 2400,
+  "density": 420,
+  "inches": 6.2
+ },
+ {
+  "brand": "Google",
+  "name": "Pixel 6a",
+  "width": 1080,
+  "height": 2400,
+  "density": 420,
+  "inches": 6.1
+ },
+ {
+  "brand": "Samsung",
+  "name": "Galaxy S26",
+  "width": 1080,
+  "height": 2340,
+  "density": 480,
+  "inches": 6.3
+ },
+ {
+  "brand": "Samsung",
+  "name": "Galaxy S26+",
+  "width": 1440,
+  "height": 3120,
+  "density": 600,
+  "inches": 6.7
+ },
+ {
+  "brand": "Samsung",
+  "name": "Galaxy S26 Ultra",
+  "width": 1440,
+  "height": 3120,
+  "density": 600,
+  "inches": 6.9
+ },
+ {
+  "brand": "Samsung",
+  "name": "Galaxy S24",
+  "width": 1080,
+  "height": 2340,
+  "density": 480,
+  "inches": 6.2
+ },
+ {
+  "brand": "Samsung",
+  "name": "Galaxy A55",
+  "width": 1080,
+  "height": 2340,
+  "density": 450,
+  "inches": 6.6
+ },
+ {
+  "brand": "Samsung",
+  "name": "Galaxy Z Fold7 (open)",
+  "width": 1968,
+  "height": 2184,
+  "density": 420,
+  "inches": 8.0
+ },
+ {
+  "brand": "Samsung",
+  "name": "Galaxy Z Flip7",
+  "width": 1080,
+  "height": 2520,
+  "density": 450,
+  "inches": 6.9
+ },
+ {
+  "brand": "OnePlus",
+  "name": "OnePlus 13",
+  "width": 1440,
+  "height": 3168,
+  "density": 560,
+  "inches": 6.8
+ },
+ {
+  "brand": "Xiaomi",
+  "name": "Xiaomi 14",
+  "width": 1200,
+  "height": 2670,
+  "density": 480,
+  "inches": 6.4
+ },
+ {
+  "brand": "Xiaomi",
+  "name": "Redmi Note 13",
+  "width": 1080,
+  "height": 2400,
+  "density": 440,
+  "inches": 6.7
+ },
+ {
+  "brand": "Motorola",
+  "name": "Moto G (2024)",
+  "width": 720,
+  "height": 1612,
+  "density": 280,
+  "inches": 6.6
+ },
+ {
+  "brand": "Nothing",
+  "name": "Phone (2)",
+  "width": 1080,
+  "height": 2412,
+  "density": 420,
+  "inches": 6.7
+ },
+ {
+  "brand": "Sony",
+  "name": "Xperia 1 VI",
+  "width": 1080,
+  "height": 2340,
+  "density": 420,
+  "inches": 6.5
+ },
+ {
+  "brand": "Tablets",
+  "name": "Pixel Tablet",
+  "width": 1600,
+  "height": 2560,
+  "density": 320,
+  "inches": 11.0
+ },
+ {
+  "brand": "Tablets",
+  "name": "Galaxy Tab S9",
+  "width": 1600,
+  "height": 2560,
+  "density": 340,
+  "inches": 11.0
+ },
+ {
+  "brand": "Generic",
+  "name": "Small budget phone",
+  "width": 720,
+  "height": 1280,
+  "density": 320,
+  "inches": 5.0
+ }
+]

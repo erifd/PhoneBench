@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'">
+<title>Phonebench</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="mat" aria-label="Devices">
+    <header>
+      <h1>Phonebench</h1>
+      <button id="new"><i data-icon="plus"></i>New device</button>
+      <button id="settings"><i data-icon="gear"></i>Settings</button>
+    </header>
+    <div id="warn" class="warn" hidden><p></p><button id="warn-help">How to turn it on</button></div>
+    <div class="stage">
+      <canvas id="scene" aria-hidden="true"></canvas>
+      <div id="shelf" role="listbox" aria-label="Virtual devices"></div>
+    </div>
+    <div class="scale"><span>Phones are drawn to scale. Holes are 1 cm apart.</span><button id="help">Ask the cat</button></div>
+  </section>
+  <aside>
+    <section id="dev">
+      <h2 id="dev-name"></h2>
+      <p id="dev-info"></p>
+      <div class="row">
+        <button id="power" class="primary"><i></i><span></span></button>
+        <button id="more" aria-haspopup="true" popovertarget="menu">More</button>
+      </div>
+      <div id="menu" popover>
+        <button data-act="cold" class="off">Start without saved state</button>
+        <button data-act="wipe" class="off">Erase and start fresh</button>
+        <button data-act="remove" class="off">Delete device</button>
+        <button data-act="rotate" class="on">Rotate</button>
+        <button data-act="dark" class="on">Switch dark mode</button>
+        <button data-act="shot" class="on">Save screenshot</button>
+        <button data-act="apk" class="on">Install an APK</button>
+      </div>
+    </section>
+    <section id="proj">
+      <h2>Your app</h2>
+      <label>Project
+        <span class="join"><select id="project"></select><button id="browse"><i data-icon="folder"></i>Browse</button></span>
+      </label>
+      <div class="two">
+        <label>Module<select id="module"></select></label>
+        <label>Variant<input id="variant" value="debug" spellcheck="false"></label>
+      </div>
+      <button id="run" class="primary"><i></i><span>Build and run</span></button>
+      <button id="connect"><i data-icon="plug"></i>Add to Android Studio</button>
+      <p class="hint">Adds a Phonebench panel and Run button to Android Studio.</p>
+    </section>
+  </aside>
+  <section class="log" aria-label="Log">
+    <header><h2>Log</h2><input id="filter" type="search" placeholder="Filter" aria-label="Filter log"><button id="clear" class="quiet">Clear</button></header>
+    <div id="lines" tabindex="0"></div>
+  </section>
+</main>
+
+<dialog id="create">
+  <form method="dialog" id="create-form">
+    <h2>New device</h2>
+    <div class="pick">
+      <div id="phones" role="radiogroup" aria-label="Phone"></div>
+      <div class="opts">
+        <label>Name<input id="c-name" maxlength="60" required></label>
+        <label>Android version<select id="c-api"></select></label>
+        <label>Includes<select id="c-kind"></select></label>
+        <p class="hint" id="c-kind-hint"></p>
+        <div class="two">
+          <label>Memory<select id="c-ram"><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></label>
+          <label>Storage<select id="c-disk"><option value="6">6 GB</option><option value="8" selected>8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option></select></label>
+        </div>
+        <div class="three" id="custom" hidden>
+          <label>Width px<input id="c-w" type="number" min="240" max="4000" value="1080"></label>
+          <label>Height px<input id="c-h" type="number" min="320" max="4000" value="2400"></label>
+          <label>Density<input id="c-d" type="number" min="100" max="800" value="420"></label>
+        </div>
+        <p id="c-plan"></p>
+        <p id="c-src" class="hint"></p>
+      </div>
+    </div>
+    <p class="err" id="c-err" role="alert"></p>
+    <footer><button value="cancel" formnovalidate>Cancel</button><button id="c-go" class="primary" value="go">Create device</button></footer>
+  </form>
+</dialog>
+
+<dialog id="license">
+  <form method="dialog">
+    <h2>Google's license terms</h2>
+    <p>The emulator and Android itself come straight from Google, under these terms.</p>
+    <pre id="lic-text" tabindex="0"></pre>
+    <footer><button value="no">Decline</button><button value="yes" class="primary">Accept</button></footer>
+  </form>
+</dialog>
+
+<dialog id="busy">
+  <h2 id="b-title"></h2>
+  <progress id="b-bar" max="1"></progress>
+  <p id="b-info"></p>
+  <footer><button id="b-cancel">Pause download</button></footer>
+</dialog>
+
+<dialog id="prefs">
+  <form method="dialog">
+    <h2>Settings</h2>
+    <label>Android SDK folder<span class="join"><output id="p-sdk"></output><button type="button" data-pick="sdk">Change</button></span></label>
+    <p class="hint">Use the same folder as Android Studio so both share devices and downloads.</p>
+    <label>Java for builds<span class="join"><output id="p-java"></output><button type="button" data-pick="java">Change</button></span></label>
+    <label>Cat<select id="p-cat"><option value="talk">Helps and talks</option><option value="quiet">Helps quietly</option><option value="nap">Sleeps all day</option></select></label>
+    <button type="button" id="p-short" hidden>Add desktop shortcut</button>
+    <p class="err" id="p-err" role="alert"></p>
+    <footer><button class="primary">Done</button></footer>
+  </form>
+</dialog>
+<dialog id="link">
+  <form method="dialog">
+    <h2>Add to Android Studio</h2>
+    <p id="l-state"></p>
+    <ol>
+      <li>In Android Studio, open <b>File &gt; Settings &gt; Plugins</b>.</li>
+      <li>Click the gear at the top, then <b>Install Plugin from Disk</b>.</li>
+      <li>Choose this file:<span class="join"><output id="l-file"></output><button type="button" id="l-show">Show file</button></span></li>
+      <li>Click <b>OK</b>, and restart Android Studio if it asks.</li>
+      <li>Open your Android project. The <b>Phonebench</b> panel is on the right edge.</li>
+    </ol>
+    <footer><button type="button" id="l-plain">Add without the plugin</button><button class="primary">Done</button></footer>
+  </form>
+</dialog>
+
+<dialog id="chat">
+  <h2>Ask the cat</h2>
+  <div id="ai-setup" hidden><p></p><button class="primary"></button><progress max="1" hidden></progress></div>
+  <label id="ai-pick" hidden>AI model on this PC<select id="ai-model"></select></label>
+  <div id="talk" role="log" tabindex="0"></div>
+  <div id="chips"></div>
+  <form id="ai-form"><input id="ai-q" maxlength="500" autocomplete="off" placeholder="Type a question" aria-label="Your question"><button class="primary" id="ai-send">Ask</button></form>
+  <footer><span class="hint">Free and private. It can be wrong.</span><button id="ai-guide">Read the guide</button><button id="ai-close">Close</button></footer>
+</dialog>
+
+<dialog id="ask">
+  <form method="dialog">
+    <h2 id="a-title"></h2>
+    <p id="a-text"></p>
+    <footer><button value="no" autofocus>Keep</button><button value="yes" class="danger" id="a-yes"></button></footer>
+  </form>
+</dialog>
+<div id="pet" popover="manual"><canvas aria-hidden="true"></canvas><canvas aria-hidden="true"></canvas><p role="status" hidden></p></div>
+<script src="art.js"></script>
+<script src="cat.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

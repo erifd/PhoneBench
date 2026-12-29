@@ -1,0 +1,43 @@
+{
+  "name": "phonebench",
+  "productName": "Phonebench",
+  "version": "1.3.1",
+  "private": true,
+  "description": "Android phones on your PC",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test",
+    "dist": "npx electron-builder@26.18.0 --win"
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  },
+  "build": {
+    "appId": "local.phonebench",
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**",
+      "ui/**",
+      "data/**",
+      "docs/**"
+    ],
+    "electronLanguages": [
+      "en-US"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "ui/icon.ico"
+    },
+    "portable": {
+      "artifactName": "Phonebench.exe"
+    },
+    "extraResources": [
+      {
+        "from": "studio-plugin/phonebench-studio.jar",
+        "to": "studio-plugin/phonebench-studio.jar"
+      }
+    ]
+  }
+}

@@ -1,0 +1,89 @@
+// Written by Phonebench. Adds the "phonebenchRun" task used by the Phonebench run configuration.
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.TaskAction
+import org.gradle.work.DisableCachingByDefault
+
+@DisableCachingByDefault(because = 'Runs the app on a device')
+abstract class PhonebenchRun extends DefaultTask {
+    @Input abstract Property<String> getProjectDir()
+    @Input abstract Property<String> getModuleName()
+    @Input abstract Property<String> getVariantName()
+    @Input abstract Property<String> getDeviceId()
+
+    static File file(String name) { new File(System.getProperty('user.home'), ".phonebench/${name}") }
+
+    static HttpURLConnection open(String route) {
+        def s = new JsonSlurper().parse(file('session.json'), 'UTF-8')
+        def c = (HttpURLConnection) new URL("http://127.0.0.1:${s.port}/${route}").openConnection(Proxy.NO_PROXY)
+        c.setRequestProperty('X-Phonebench-Token', s.token as String)
+        c.connectTimeout = 2000
+        return c
+    }
+
+    static boolean alive() {
+        try {
+            def c = open('ping')
+            c.readTimeout = 3000
+            return c.responseCode == 200
+        } catch (Exception ignored) { return false }
+    }
+
+    @TaskAction
+    void run() {
+        if (!alive()) {
+            println 'Opening Phonebench...'
+            try {
+                def app = new JsonSlurper().parse(file('app.json'), 'UTF-8')
+                new ProcessBuilder(app.command as List<String>)
+                    .redirectOutput(ProcessBuilder.Redirect.DISCARD).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+            } catch (Exception e) {
+                throw new GradleException("Could not open Phonebench (${e.message}). Open it yourself, then run again.")
+            }
+            def end = System.currentTimeMillis() + 60000
+            while (!alive()) {
+                if (System.currentTimeMillis() > end) throw new GradleException('Phonebench did not open. Open it yourself, then run again.')
+                sleep(500)
+            }
+        }
+        def c = open('run')
+        c.requestMethod = 'POST'
+        c.doOutput = true
+        c.readTimeout = 15 * 60 * 1000
+        c.setRequestProperty('Content-Type', 'application/json')
+        c.outputStream.withCloseable {
+            it.write(JsonOutput.toJson([dir: projectDir.get(), module: moduleName.get(), variant: variantName.get(), device: deviceId.get()]).getBytes('UTF-8'))
+        }
+        if (c.responseCode != 200) throw new GradleException("Phonebench refused the request (${c.responseCode}).")
+        def result = null
+        c.inputStream.eachLine('UTF-8') { line ->
+            def m = new JsonSlurper().parseText(line)
+            if (m.done != null) result = m
+            else println m.text
+        }
+        if (result == null) throw new GradleException('Phonebench closed before the app was running.')
+        if (!result.done) throw new GradleException(result.text as String)
+    }
+}
+
+def props = gradle.startParameter.projectProperties
+def mod = props['phonebench.module'] ?: ''
+def device = props['phonebench.device'] ?: ''
+def variant = props['phonebench.variant'] ?: 'debug'
+
+gradle.rootProject { root ->
+    root.tasks.register('phonebenchRun', PhonebenchRun) {
+        group = 'phonebench'
+        description = 'Installs and opens the app in Phonebench.'
+        projectDir.set(root.projectDir.absolutePath)
+        moduleName.set(mod)
+        variantName.set(variant)
+        deviceId.set(device)
+        dependsOn("${mod ? ':' + mod : ''}:assemble${variant.capitalize()}")
+        outputs.upToDateWhen { false }
+    }
+}

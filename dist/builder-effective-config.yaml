@@ -1,0 +1,23 @@
+directories:
+  output: dist
+  buildResources: build
+appId: local.phonebench
+files:
+  - filter:
+      - main.js
+      - preload.js
+      - lib/**
+      - ui/**
+      - data/**
+      - docs/**
+electronLanguages:
+  - en-US
+win:
+  target: portable
+  icon: ui/icon.ico
+portable:
+  artifactName: Phonebench.exe
+extraResources:
+  - from: studio-plugin/phonebench-studio.jar
+    to: studio-plugin/phonebench-studio.jar
+electronVersion: 45.8.2
