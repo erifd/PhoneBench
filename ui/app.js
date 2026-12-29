@@ -342,7 +342,7 @@ $('create-form').onsubmit = async (e) => {
   pet.download = null;
   $('busy').close();
   await refresh();
-  if (created) pet.show('deliver', 'Your new phone! Press Start to try it.', 6000);
+  if (created) pet.show('assemble', 'Building your new phone! Watch the pegboard!', 7000);
 };
 bench.onProgress((p) => {
   pet.download = p.frac;

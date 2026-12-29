@@ -1,107 +1,63 @@
 'use strict';
-/* All pixel art in the app. Sprites are text maps; one letter is one pixel. */
+/* Workshop scene and UI icons, drawn from crisp pixel-art PNG sprites. */
 const art = (() => {
   const U = 4; // screen pixels per art pixel
   const BENCH = 28; // bench height, art pixels
-  const PAL = {
-    k: '#14201d', o: '#e8923f', O: '#b9622a', w: '#fbeed0', p: '#e58a8a', g: '#6cb552', G: '#3c7f43', t: '#c4633f', T: '#8d3f2b',
-    y: '#f6d24e', Y: '#c4932a', s: '#c3d0d3', S: '#7d9096', r: '#d2503f', R: '#8e2f2a', b: '#4b8fc9', B: '#2d5f94', l: '#fff6c2',
-  };
-  const SPRITES = {
-    cushion: [
-      '..kkkkkkkkkkkkkkkkkkkkkk..',
-      '.kpppppppppppppppppppppRk.',
-      'kpprrrrrrrrrrrrrrrrrrrrrRk',
-      '.kRRRRRRRRRRRRRRRRRRRRRRk.',
-      '..kkkkkkkkkkkkkkkkkkkkkk..',
-    ],
-    plant: [
-      '.....kk.....kk..',
-      '....kggk...kggk.',
-      '.kk.kgGk..kggGk.',
-      'kggkkgGk.kggGk..',
-      'kgggkkgGkkgGk...',
-      '.kgGgkgGkgGkkkk.',
-      '..kgGkgGkGkkgggk',
-      '...kGGkGGkkgGGk.',
-      '....kGGGGkGGkk..',
-      '.kkkkkkkkkkkkkk.',
-      '.ktttttttttttTk.',
-      '.kkkkkkkkkkkkkk.',
-      '..kttttttttTTk..',
-      '..kttttttttTTk..',
-      '...kttttttTTk...',
-      '...kttttttTTk...',
-      '...kkkkkkkkkk...',
-    ],
-    lamp: [
-      '......kkkk........',
-      '....kkrrrrk.......',
-      '...krrrrrrRk......',
-      '..krrrrrrRRkk.....',
-      '.krrrrrrRRkSSk....',
-      '.krrrrrRRk.kSSk...',
-      '.kkkkRRRk...kSSk..',
-      '.k**kkkk.....kSSk.',
-      '..kk.........kSSk.',
-      '............kSSk..',
-      '...........kSSk...',
-      '..........kSSk....',
-      '.........kSSk.....',
-      '.........kSSk.....',
-      '..........kSSk....',
-      '...........kSSk...',
-      '...........kSSk...',
-      '.......kkkkkkkkkk.',
-      '......krrrrrrrrRRk',
-      '......kkkkkkkkkkkk',
-    ],
-    mug: [
-      '.kkkkkkk...',
-      'kbbbbbbBkkk',
-      'kbbwbbbBk.k',
-      'kbwwwbbBk.k',
-      'kbbwbbbBkkk',
-      'kbbbbbbBk..',
-      '.kkkkkkk...',
-    ],
-    driver: ['.kkk.', 'kyyYk', 'kyyYk', 'kyyYk', 'kyyYk', 'kyyYk', '.kkk.', '.kSk.', '.kSk.', '.kSk.', '.kSk.', '.kSk.', '.kSk.', '.ksk.', '..k..'],
-    wrench: ['.kk.kk.', 'ksk.ksk', 'ksk.kSk', 'kssksSk', '.kssSk.', '..ksk..', '..ksk..', '..ksk..', '..ksk..', '..ksk..', '..ksk..', '.kssSk.', 'kskkkSk', 'ksk.kSk', '.kk.kk.'],
-    saw: ['..kkkkk...', '.kttttTk..', 'kttkkkttk.', 'kttk.kttk.', 'kttkkkttk.', '.kttttTTk.', '.kssssssk.', '.ksssssSkk', '.ksssssSk.', '.kssssSSkk', '.kssssSk..', '.ksssSSkk.', '.ksssSk...', '.kssSkk...', '.kkkkk....'],
-  };
-  const ICONS = {
-    plus: ['...###...', '...###...', '...###...', '#########', '#########', '#########', '...###...', '...###...', '...###...'],
-    gear: ['...###...', '.#.###.#.', '..#####..', '####.####', '###...###', '####.####', '..#####..', '.#.###.#.', '...###...'],
-    play: ['.##......', '.####....', '.#####...', '.#######.', '.########', '.#######.', '.#####...', '.####....', '.##......'],
-    stop: ['.........', '.#######.', '.#######.', '.#######.', '.#######.', '.#######.', '.#######.', '.#######.', '.........'],
-    dots: ['.........', '.........', '.........', '##..##..##', '##..##..##', '.........', '.........', '.........', '.........'],
-    folder: ['.........', '####.....', '#########', '#.......#', '#.......#', '#.......#', '#.......#', '#########', '.........'],
-    hammer: ['.#####...', '#######..', '#######..', '...##....', '...##....', '...##....', '...##....', '...##....', '...##....'],
-    plug: ['..#...#..', '..#...#..', '.#######.', '.#######.', '.#######.', '..#####..', '...###...', '....#....', '....###..'],
+  const K = '#14201d';
+
+  const SCENE_SIZES = {
+    cushion: [26, 5],
+    plant: [16, 17],
+    lamp: [18, 20],
+    mug: [11, 7],
+    driver: [5, 15],
+    wrench: [7, 15],
+    saw: [10, 15],
   };
 
-  const url = {};
-  for (const [name, rows] of Object.entries(ICONS)) {
-    const c = document.createElement('canvas');
-    c.width = 10; c.height = 9;
-    const g = c.getContext('2d');
-    rows.forEach((r, y) => [...r].forEach((p, x) => { if (p === '#') g.fillRect(x, y, 1, 1); }));
-    url[name] = `url(${c.toDataURL()})`;
+  const PART_NAMES = ['shell', 'battery', 'board', 'wires', 'screen', 'camera'];
+  const PART_SIZES = {
+    shell: [8, 10],
+    battery: [6, 8],
+    board: [8, 8],
+    wires: [8, 7],
+    screen: [8, 9],
+    camera: [7, 7],
+  };
+  let pegged = []; // phone part names currently hanging on the green pegboard
+  let pegPos = {}; // name -> center x in world units (art pixels)
+
+  const IMGS = {};
+  const loadPng = (key, src) => {
+    const img = new Image();
+    img.src = src;
+    img.onload = () => draw();
+    IMGS[key] = img;
+  };
+  for (const name of Object.keys(SCENE_SIZES)) {
+    loadPng(name, `sprites/scene/${name}.png`);
   }
-  /** Point an <i> at an icon. It takes the color of the text beside it. */
-  function icon(node, name) { node.className = 'icon'; node.style.maskImage = url[name]; }
+  loadPng('lamp-on', 'sprites/scene/lamp-on.png');
+  for (const name of PART_NAMES) {
+    loadPng(`part-${name}`, `sprites/scene/part-${name}.png`);
+  }
+
+  /** Point an <i> at an icon PNG. It takes the color of the text beside it. */
+  function icon(node, name) {
+    node.className = 'icon';
+    node.style.maskImage = `url(sprites/icons/${name}.png)`;
+  }
   document.querySelectorAll('[data-icon]').forEach((n) => icon(n, n.dataset.icon));
 
   const canvas = document.getElementById('scene');
   const g = canvas.getContext('2d');
+  g.imageSmoothingEnabled = false;
   const box = (c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  function sprite(name, x, y, extra = {}) {
-    SPRITES[name].forEach((row, j) => [...row].forEach((ch, i) => {
-      const c = extra[ch] || PAL[ch];
-      if (c) box(c, x + i, y + j, 1, 1);
-    }));
-  }
-  const size = (name) => [Math.max(...SPRITES[name].map((r) => r.length)), SPRITES[name].length];
+  const sprite = (name, x, y) => {
+    const img = IMGS[name];
+    if (img?.complete && img.naturalWidth) g.drawImage(img, x, y);
+  };
+  const size = (name) => SCENE_SIZES[name];
 
   /** The window shows the real time of day. */
   function drawWindow(x, y, tick) {
@@ -111,10 +67,10 @@ const art = (() => {
     const night = hour < 6 || hour >= 20;
     const low = !night && (hour < 8 || hour >= 17);
     const sky = night ? ['#141c3a', '#1d2a52', '#2b3c6b'] : low ? ['#6a4c86', '#d8736a', '#f7b267'] : ['#5fb0e0', '#86c8ea', '#b6e0f0'];
-    box(PAL.k, x, y, W, H);
+    box(K, x, y, W, H);
     box('#a3683a', x + 1, y + 1, W - 2, H - 2);
     box('#c98a4e', x + 1, y + 1, W - 2, 1);
-    box(PAL.k, x + 3, y + 3, W - 6, H - 6);
+    box(K, x + 3, y + 3, W - 6, H - 6);
     sky.forEach((c, i) => box(c, x + 4, y + 4 + i * 9, W - 8, i === 2 ? 8 : 9));
     if (night) {
       [[7, 7], [14, 11], [19, 6], [11, 18], [26, 14], [38, 19]].forEach(([a, b], i) => { if ((tick + i) % 7) box('#f4f1d8', x + a, y + b, 1, 1); });
@@ -131,9 +87,9 @@ const art = (() => {
       box(hill[0], x + 4 + i, y + H - 4 - a, 1, a);
       box(hill[1], x + 4 + i, y + H - 4 - b, 1, b);
     }
-    box(PAL.k, x + W / 2 - 1, y + 3, 2, H - 6);
-    box(PAL.k, x + 3, y + H / 2, W - 6, 1);
-    box(PAL.k, x - 2, y + H, W + 4, 3);
+    box(K, x + W / 2 - 1, y + 3, 2, H - 6);
+    box(K, x + 3, y + H / 2, W - 6, 1);
+    box(K, x - 2, y + H, W + 4, 3);
     box('#c98a4e', x - 1, y + H, W + 2, 1);
     box('#a3683a', x - 1, y + H + 1, W + 2, 1);
   }
@@ -146,6 +102,7 @@ const art = (() => {
     if (!view) return;
     const { w, h, cm, free, on } = view;
     const top = h - BENCH;
+    g.imageSmoothingEnabled = false;
     box('#28605a', 0, 0, w, h);
     box('#235650', 0, 0, w, 3);
 
@@ -183,17 +140,36 @@ const art = (() => {
       for (const t of ['saw', 'wrench', 'driver']) {
         x -= size(t)[0] + 4;
         if (x < free) break;
-        box(PAL.k, x + (size(t)[0] >> 1) - 1, 8, 3, 2);
+        box(K, x + (size(t)[0] >> 1) - 1, 8, 3, 2);
         sprite(t, x, 10);
       }
     }
 
+    // Phone-building parts suddenly pegged on the green pegboard!
+    pegPos = {};
+    if (pegged.length && view) {
+      const startX = Math.max(free + 4, Math.min(w - 78, Math.round(free + 10)));
+      const pegY = Math.max(8, top - 22);
+      let px = startX;
+      for (const name of PART_NAMES) {
+        const [pw] = PART_SIZES[name];
+        const cx = px + (pw >> 1);
+        pegPos[name] = cx;
+        if (pegged.includes(name)) {
+          // Dark peg hook
+          box(K, cx - 1, pegY - 2, 3, 2);
+          sprite(`part-${name}`, px, pegY);
+        }
+        px += pw + 4;
+      }
+    }
+
     // Bench
-    box(PAL.k, 0, top - 1, w, 1);
+    box(K, 0, top - 1, w, 1);
     box('#d39a5c', 0, top, w, 5);
     box('#e6b577', 0, top, w, 1);
     for (let x = 9; x < w; x += 31) box('#b97f46', x, top + 2 + (x % 2), 12, 1);
-    box(PAL.k, 0, top + 5, w, 1);
+    box(K, 0, top + 5, w, 1);
     box('#8c5630', 0, top + 6, w, BENCH - 6);
     box('#a3683a', 0, top + 6, w, 1);
     box('#6d4025', 0, top + 16, w, 1);
@@ -205,7 +181,7 @@ const art = (() => {
     for (const [name, x, sh] of items) {
       const y = top + 3 - sh;
       box('#b97f46', x + 1, top + 3, size(name)[0] - 2, 1);
-      sprite(name, x, y, { '*': on ? PAL.l : PAL.S });
+      sprite(name === 'lamp' && on ? 'lamp-on' : name, x, y);
     }
   }
 
@@ -221,5 +197,15 @@ const art = (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   setInterval(() => { if (!still.matches && !document.hidden) { tick++; draw(); } }, 600);
 
-  return { scene, icon, U, BENCH, get floor() { return spot.floor; }, get home() { return spot.home; } };
+  const showParts = (list = PART_NAMES) => { pegged = [...list]; draw(); };
+  const takePart = (name) => { pegged = pegged.filter((p) => p !== name); draw(); };
+  const clearParts = () => { pegged = []; draw(); };
+  const partSpot = (name) => pegPos[name] ?? (view ? Math.max(24, view.w - 60) : 60);
+
+  return {
+    scene, icon, U, BENCH,
+    showParts, takePart, clearParts, partSpot,
+    get floor() { return spot.floor; },
+    get home() { return spot.home; },
+  };
 })();
