@@ -50,7 +50,7 @@ jobs:
         with: { name: picture-windows, path: windows.png, if-no-files-found: ignore }
 
   mac:
-    name: Mac apps
+    name: Mac app
     needs: test
     timeout-minutes: 30
     runs-on: macos-latest
@@ -61,9 +61,7 @@ jobs:
       - run: npm ci
       - run: npm run dist:mac
       - uses: actions/upload-artifact@v7
-        with: { name: Phonebench-mac-arm64, path: dist/Phonebench-mac-arm64.dmg, if-no-files-found: error }
-      - uses: actions/upload-artifact@v7
-        with: { name: Phonebench-mac-x64, path: dist/Phonebench-mac-x64.dmg, if-no-files-found: error }
+        with: { name: Phonebench-mac, path: dist/Phonebench-mac.dmg, if-no-files-found: error }
 
   open-mac:
     name: Open it (Mac ${{ matrix.arch }})
@@ -78,15 +76,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/download-artifact@v8
-        with: { name: 'Phonebench-mac-${{ matrix.arch }}' }
+        with: { name: Phonebench-mac }
       - name: Install from the dmg and open it
+        shell: bash
         env: { ARCH: '${{ matrix.arch }}' }
         run: |
-          hdiutil attach "Phonebench-mac-$ARCH.dmg" -nobrowse -mountpoint /tmp/pb
+          hdiutil attach Phonebench-mac.dmg -nobrowse -mountpoint /tmp/pb
           cp -R /tmp/pb/Phonebench.app /Applications/
           hdiutil detach /tmp/pb
           codesign --verify --deep --strict --verbose=2 /Applications/Phonebench.app
-          PHONEBENCH_CI="$PWD/mac-$ARCH.png" /Applications/Phonebench.app/Contents/MacOS/Phonebench
+          lipo /Applications/Phonebench.app/Contents/MacOS/Phonebench -verify_arch arm64 x86_64
+          PHONEBENCH_CI="$PWD/mac-$ARCH.png" /Applications/Phonebench.app/Contents/MacOS/Phonebench | tee out.txt
+          grep "passed on darwin $ARCH" out.txt
           test -s "mac-$ARCH.png"
       - uses: actions/upload-artifact@v7
         if: always()

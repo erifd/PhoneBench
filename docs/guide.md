@@ -129,6 +129,6 @@ For breakpoints, choose your app's normal scheme and pick your Phonebench iPhone
 There is no plugin for Xcode, because Apple only allows ones that edit text.
 
 ## Phonebench on a Mac
-Download the arm64 file for a Mac with an Apple chip (M1 or newer), or the x64 file for an Intel Mac. Open it and drag Phonebench into Applications.
+Download Phonebench-mac.dmg. The same file works on Macs with an Apple chip and on Intel Macs. Open it and drag Phonebench into Applications.
 The first time, macOS says it cannot check the app. Click Done, open System Settings, Privacy and Security, scroll down and click Open Anyway.
 Macs with an Apple chip run ARM phones, like most real phones, so the list of Android versions differs a little from Windows.

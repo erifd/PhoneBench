@@ -9,7 +9,7 @@ const project = require('./lib/project');
 const studio = require('./lib/studio');
 const helper = require('./lib/helper');
 const { loadCatalog, licenses } = require('./lib/catalog');
-const { isWin, isMac, isArm } = require('./lib/platform');
+const { isWin, isMac } = require('./lib/platform');
 const ios = require('./lib/ios');
 const xcode = require('./lib/xcode');
 const phones = require('./data/phones.json');
@@ -387,9 +387,6 @@ function selfCheck(picture) {
  * Studio couldn't find it again. Living in Applications fixes that. True if the app moved.
  */
 function offerMove() {
-  if (isArm && process.arch !== 'arm64') {
-    dialog.showMessageBoxSync({ type: 'warning', message: 'This is the Intel version', detail: 'Your Mac has an Apple chip. Phonebench works, but the arm64 download is faster.', buttons: ['OK'] });
-  }
   if (app.isInApplicationsFolder()) return false;
   const yes = dialog.showMessageBoxSync({ type: 'question', message: 'Move Phonebench to Applications?', detail: 'Android Studio can only open it from there.', buttons: ['Move', 'Not now'], defaultId: 0, cancelId: 1 });
   if (yes !== 0) return false;

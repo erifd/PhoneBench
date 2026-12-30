@@ -30,7 +30,7 @@ To build it yourself, double-click `build-exe.cmd`. Run it again after changing 
 
 ### Mac
 
-1. Download `Phonebench-mac-arm64.dmg` for an Apple chip (M1 or newer), or `Phonebench-mac-x64.dmg` for an Intel Mac.
+1. Download `Phonebench-mac.dmg`. It works on both Apple chip and Intel Macs.
 2. Open it and drag Phonebench into **Applications**.
 3. Open Phonebench. The first time, macOS says it can't check the app. Click **Done**, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
 
