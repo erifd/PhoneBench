@@ -33,7 +33,7 @@ test('Xcode: reads quoted names and skips targets that are not apps', () => {
   assert.deepEqual(xcode.appTargets(text), [{ id: 'A1', name: 'My "App"', product: 'My App.app' }, { id: 'A3', name: 'Two', product: 'Two.app' }]);
 });
 
-test('Xcode: the script opens Phonebench and hands over the app', { skip: process.platform === 'win32' }, async () => {
+test('Xcode: the script opens Phonebench and hands over the app', { skip: process.platform === 'win32' }, async (t) => {
   const home = process.env.PHONEBENCH_HOME = fs.mkdtempSync(path.join(os.tmpdir(), "pb it's "));
   const { serve } = require('../lib/studio');
   let got;
@@ -48,8 +48,8 @@ test('Xcode: the script opens Phonebench and hands over the app', { skip: proces
     await new Promise((r) => setTimeout(r, 50));
   }
   const srv = await serve(['x'], { xcode: async (j) => got(j) });
+  t.after(() => { srv.close(); srv.closeAllConnections(); });
   const slow = setTimeout(() => got('The script never called back'), 15000);
   assert.deepEqual(await job, { app: '/tmp/a "b" \\c/My App.app', appId: 'com.x', exe: 'My App', platform: 'iphonesimulator' });
   clearTimeout(slow);
-  srv.close(); srv.closeAllConnections();
 });
