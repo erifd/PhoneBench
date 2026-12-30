@@ -1,0 +1,10 @@
+#!/usr/bin/env node
+const a = process.argv.slice(2);
+if (a.includes('-list')) console.log(JSON.stringify({ project: { schemes: ['Pods-Hello', 'Extras', 'Hello'] } }));
+else if (a.includes('-downloadPlatform')) {
+  const fs = require('fs'); const f = process.env.FAKE_SIM;
+  process.stdout.write('Downloading iOS: 12.5% (1 GB of 8 GB)\r');
+  setTimeout(() => { const d = JSON.parse(fs.readFileSync(f)); d.runtimes = true; fs.writeFileSync(f, JSON.stringify(d)); }, 300);
+} else if (a.includes('-showBuildSettings')) console.log(JSON.stringify([{ target: 'Lib', buildSettings: { PRODUCT_TYPE: 'com.apple.product-type.framework' } }, { target: 'Hello', buildSettings: { PRODUCT_TYPE: 'com.apple.product-type.application', TARGET_BUILD_DIR: process.env.FAKE_APP, FULL_PRODUCT_NAME: 'Hello.app', PRODUCT_BUNDLE_IDENTIFIER: 'com.x.hello', EXECUTABLE_NAME: 'Hello' } }]));
+else if (a.includes('Extras')) { console.log('/x/App.swift:3:1: error: cannot find foo'); process.exit(65); }
+else console.log('/x/App.swift:9:1: warning: unused');

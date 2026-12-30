@@ -30,13 +30,14 @@
         <button id="more" aria-haspopup="true" popovertarget="menu">More</button>
       </div>
       <div id="menu" popover>
-        <button data-act="cold" class="off">Start without saved state</button>
+        <button data-act="cold" class="off" data-os="android">Start without saved state</button>
         <button data-act="wipe" class="off">Erase and start fresh</button>
         <button data-act="remove" class="off">Delete device</button>
-        <button data-act="rotate" class="on">Rotate</button>
+        <button data-act="rotate" class="on" data-os="android">Rotate</button>
         <button data-act="dark" class="on">Switch dark mode</button>
         <button data-act="shot" class="on">Save screenshot</button>
-        <button data-act="apk" class="on">Install an APK</button>
+        <button data-act="apk" class="on" data-os="android">Install an APK</button>
+        <button data-act="app" class="on" data-os="ios">Install a simulator app</button>
       </div>
     </section>
     <section id="proj">
@@ -45,12 +46,12 @@
         <span class="join"><select id="project"></select><button id="browse"><i data-icon="folder"></i>Browse</button></span>
       </label>
       <div class="two">
-        <label>Module<select id="module"></select></label>
-        <label>Variant<input id="variant" value="debug" spellcheck="false"></label>
+        <label><span id="module-l">Module</span><select id="module"></select></label>
+        <label><span id="variant-l">Variant</span><input id="variant" value="debug" spellcheck="false"></label>
       </div>
       <button id="run" class="primary"><i></i><span>Build and run</span></button>
       <button id="connect"><i data-icon="plug"></i>Add to Android Studio</button>
-      <p class="hint">Adds a Phonebench panel and Run button to Android Studio.</p>
+      <p class="hint" id="connect-hint">Adds a Phonebench panel and Run button to Android Studio.</p>
     </section>
   </aside>
   <section class="log" aria-label="Log">
@@ -65,11 +66,12 @@
     <div class="pick">
       <div id="phones" role="radiogroup" aria-label="Phone"></div>
       <div class="opts">
+        <label id="c-os-row" hidden>Kind of phone<select id="c-os"><option value="android">Android</option><option value="ios">iPhone or iPad</option></select></label>
         <label>Name<input id="c-name" maxlength="60" required></label>
-        <label>Android version<select id="c-api"></select></label>
-        <label>Includes<select id="c-kind"></select></label>
-        <p class="hint" id="c-kind-hint"></p>
-        <div class="two">
+        <label><span id="c-api-l">Android version</span><select id="c-api"></select></label>
+        <label data-android>Includes<select id="c-kind"></select></label>
+        <p class="hint" id="c-kind-hint" data-android></p>
+        <div class="two" data-android>
           <label>Memory<select id="c-ram"><option value="2048">2 GB</option><option value="3072">3 GB</option><option value="4096" selected>4 GB</option><option value="6144">6 GB</option><option value="8192">8 GB</option></select></label>
           <label>Storage<select id="c-disk"><option value="6">6 GB</option><option value="8" selected>8 GB</option><option value="16">16 GB</option><option value="32">32 GB</option></select></label>
         </div>
@@ -79,6 +81,7 @@
           <label>Density<input id="c-d" type="number" min="100" max="800" value="420"></label>
         </div>
         <p id="c-plan"></p>
+        <button type="button" id="c-xcode" hidden>Get Xcode from the App Store</button>
         <p id="c-src" class="hint"></p>
       </div>
     </div>

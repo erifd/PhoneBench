@@ -1,0 +1,28 @@
+#!/usr/bin/env node
+// A stand-in for Apple's simctl, so the iPhone code can be tested without a Mac.
+const fs = require('fs');
+const f = process.env.FAKE_SIM;
+const db = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : { devices: { 'com.apple.CoreSimulator.SimRuntime.iOS-26-2': [{ udid: '00000000-0000-4000-8000-000000000001', name: 'From Xcode', state: 'Shutdown', isAvailable: true, deviceTypeIdentifier: 'T.iPhone-17' }] }, dark: false, runtimes: true };
+const save = () => fs.writeFileSync(f, JSON.stringify(db));
+const [cmd, ...a] = process.argv.slice(2);
+fs.appendFileSync(`${f}.log`, `${[cmd, ...a].join(' ')}\n`);
+const all = Object.values(db.devices).flat();
+const dev = all.find((d) => a.includes(d.udid));
+const T = (id, name, productFamily) => ({ identifier: id, name, productFamily, maxRuntimeVersion: 4294967295 });
+const types = [T('T.iPhone-16', 'iPhone 16', 'iPhone'), T('T.iPhone-17', 'iPhone 17', 'iPhone'), T('T.iPad', 'iPad Air', 'iPad'), T('T.Watch', 'Apple Watch', 'Apple Watch')];
+const fail = (m) => { console.error(`An error was encountered processing the command (domain=x, code=1):\n${m}`); process.exit(1); };
+if (cmd === 'list') {
+  console.log(JSON.stringify({ devices: db.devices, devicetypes: types, runtimes: db.runtimes ? [['26-2', '26.2', types], ['18-0', '18.0', types.slice(0, 1)]].map(([i, version, s]) => ({ identifier: `com.apple.CoreSimulator.SimRuntime.iOS-${i}`, version, isAvailable: true, supportedDeviceTypes: s })) : [] }));
+} else if (cmd === 'create') {
+  const udid = require('crypto').randomUUID().toUpperCase();
+  (db.devices[a[2]] ??= []).push({ udid, name: a[0], state: 'Shutdown', isAvailable: true, deviceTypeIdentifier: a[1] }); save(); console.log(udid);
+} else if (!dev) fail('Invalid device');
+else if (cmd === 'boot') { if (dev.state === 'Booted') fail('Unable to boot device in current state: Booted'); dev.state = 'Booted'; save(); }
+else if (cmd === 'bootstatus') setTimeout(() => {}, 300);
+else if (cmd === 'shutdown') { dev.state = 'Shutdown'; save(); }
+else if (cmd === 'delete') { for (const k in db.devices) db.devices[k] = db.devices[k].filter((d) => d !== dev); save(); }
+else if (cmd === 'ui') { if (a[2]) { db.dark = a[2] === 'dark'; save(); } else console.log(db.dark ? 'dark' : 'light'); }
+else if (cmd === 'io') fs.writeFileSync(a.at(-1), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkmP+/HgAFAAH/q842iQAAAABJRU5ErkJggg==', 'base64'));
+else if (cmd === 'install') { if (/Phone\.app/.test(a[1])) fail('This app is for a real phone.'); }
+else if (cmd === 'spawn') { console.log('Filtering the log data using "x"\n2026-12-29 21:00:00.000 E  Hello[1:2] it broke\n2026-12-29 21:00:00.000 Df Hello[1:2] hello log'); setInterval(() => {}, 1e3); }
+else if (cmd === 'launch') { if (/missing/.test(a.at(-1))) fail('not found'); console.log(`${a.at(-1)}: 123\nprinted by the app`); setInterval(() => {}, 1e3); }

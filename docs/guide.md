@@ -115,6 +115,12 @@ If Ollama is missing, click Install Ollama and Llama in the chat. Phonebench dow
 Answers are based on this guide, but the AI is small and can be wrong. Without Ollama, the chat shows the matching part of this guide instead.
 Pick a different model in the menu at the top of the chat. Bigger models answer better but more slowly.
 
+## iPhones and iPads on a Mac
+On a Mac, Phonebench can also run iPhones and iPads. It cannot on Windows, because Apple's simulator only runs on Macs.
+It needs Xcode, which is free in the App Store. Install it, open it once and let it finish setting up. Then click New device and set Kind of phone to iPhone or iPad. If there is no iOS version yet, Phonebench asks Xcode to download it.
+Click Browse and choose the folder with your Xcode project. Pick a scheme, then click Build and run. The More button works as it does for Android, but installs apps built for the simulator, which end in .app. App Store apps and .ipa files do not run.
+To rotate an iPhone, use the controls on its own window.
+
 ## Phonebench on a Mac
 Download the arm64 file for a Mac with an Apple chip (M1 or newer), or the x64 file for an Intel Mac. Open it and drag Phonebench into Applications.
 The first time, macOS says it cannot check the app. Click Done, open System Settings, Privacy and Security, scroll down and click Open Anyway.

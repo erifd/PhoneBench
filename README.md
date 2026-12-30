@@ -1,6 +1,6 @@
 # Phonebench
 
-Run Android phones on a Windows PC or a Mac and test your Android Studio projects on them, without owning a phone.
+Run Android phones on a Windows PC or a Mac and test your Android Studio projects on them, without owning a phone. On a Mac it runs iPhones and iPads too.
 
 Phonebench has three parts:
 
@@ -52,6 +52,16 @@ In PowerShell, use `npm.cmd` if `npm` is blocked.
 1. Click **New device**, pick a phone and an Android version, and click **Create device**. The first one downloads 2 to 3 GB from Google.
 2. Click **Browse** and choose your project's top folder.
 3. Click **Build and run**.
+
+## iPhones and iPads (Mac only)
+
+Apple's simulator is part of Xcode and only runs on Macs, so this isn't in the Windows version.
+
+1. Install Xcode from the App Store, open it once and let it finish setting up.
+2. In Phonebench, click **New device** and set **Kind of phone** to **iPhone or iPad**. If no iOS version is installed, it downloads the newest one. It is several GB.
+3. Click **Browse**, choose the folder with your Xcode project, pick a scheme and click **Build and run**.
+
+Dark mode, screenshots, live previews and the log work as they do for Android. Only apps built for the simulator run, not App Store apps or `.ipa` files. The Android Studio plugin is for Android only.
 
 ## What everything in the app does
 
@@ -160,18 +170,19 @@ Uses [Ollama](https://ollama.com) to run an AI model on your computer. It's free
 | --- | --- |
 | `main.js`, `preload.js` | The Electron main process and its bridge to the window |
 | `lib/` | Downloads, phones, the emulator, Gradle builds, the Android Studio link and the AI helper |
+| `lib/ios.js` | iPhones and iPads, through Xcode |
 | `ui/` | The window: `app.js` for logic, `art.js` for the bench, `cat.js` for the cat |
 | `data/` | Phone presets, and a saved list of Android versions for when Google's can't be reached |
 | `docs/guide.md` | The guide the AI helper answers from |
 | `studio-plugin/` | The plugin's source, build script and built file |
 | `lib/platform.js` | What differs between Windows, Intel Macs and Apple chips |
 | `test/` | Tests. Run them with `npm test`. |
+| `scripts/` | The iPhone check that GitHub runs, and its small app |
 | `.github/workflows/build.yml` | Builds and checks the Windows and Mac apps on GitHub |
 
-**Builds on GitHub:** every push to `main` tests the code on Windows, an Apple chip Mac and an Intel Mac, builds the apps, and opens each one to check that it starts. To get the files, open the **Actions** tab, click the run and scroll to **Artifacts**.
+**Builds on GitHub:** every push to `main` tests the code on Windows, an Apple chip Mac and an Intel Mac, builds the apps, and opens each one to check that it starts. It also builds a small app and runs it on an iPhone. To get the files, open the **Actions** tab, click the run and scroll to **Artifacts**.
 
-- **To publish a version:** set the version in `package.json`, then push a tag such as `v1.5.0`. The workflow makes a draft release with all the files, and you press **Publish**.
-- **To test with a real phone:** in **Actions**, choose **Build**, click **Run workflow** and tick **Boot a real phone**. It starts an Android phone on an Intel Mac and installs Ollama on an Apple chip Mac. It takes longer.
+- **To publish a version:** set the version in `package.json`, then push a tag such as `v1.6.0`. The workflow makes a draft release with all the files, and you press **Publish**.
 
 **How the plugin connects:** while Phonebench is open, it runs a small server that only this computer can reach. Each session has a new secret token, saved in the `.phonebench` folder, and requests without it are refused.
 

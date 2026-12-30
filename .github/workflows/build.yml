@@ -6,11 +6,6 @@ on:
     tags: ['v*']
   pull_request:
   workflow_dispatch:
-    inputs:
-      real:
-        description: Boot a real phone and install the AI (slower)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -93,32 +88,19 @@ jobs:
         if: always()
         with: { name: 'picture-mac-${{ matrix.arch }}', path: 'mac-${{ matrix.arch }}.png', if-no-files-found: ignore }
 
-  # GitHub's Apple chip Macs can't run virtual machines inside them, so the phone boots on an Intel one.
-  real-phone:
-    name: Boot a real phone (Mac Intel)
-    if: inputs.real
-    needs: test
-    runs-on: macos-15-intel
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with: { node-version: 24 }
-      - run: node scripts/boot-phone.js
-      - uses: actions/upload-artifact@v7
-        with: { name: picture-phone, path: phone.png, if-no-files-found: error }
-
-  real-ai:
-    name: Install the AI (Mac Apple chip)
-    if: inputs.real
-    needs: test
+  # Doesn't hold up the downloads: it only shows whether iPhones work.
+  iphone:
+    name: Run an app on an iPhone
     runs-on: macos-latest
-    timeout-minutes: 45
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24 }
-      - run: node scripts/install-ai.js
+      - run: node scripts/try-iphone.js
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: picture-iphone, path: iphone.png, if-no-files-found: ignore }
 
   release:
     name: Draft release

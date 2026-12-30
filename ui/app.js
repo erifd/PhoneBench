@@ -44,8 +44,8 @@ const guard = async (p, quiet) => { try { return await p; } catch (e) { log(e.me
 
 /* ---- Bench ---- */
 function cmSize(d) {
-  const phone = info.phones.find((p) => p.width === d.width && p.height === d.height && d.name.startsWith(p.name.replace(/ \(.*/, '')))
-    || info.phones.find((p) => p.width === d.width && p.height === d.height);
+  const phone = !d.ios && (info.phones.find((p) => p.width === d.width && p.height === d.height && d.name.startsWith(p.name.replace(/ \(.*/, '')))
+    || info.phones.find((p) => p.width === d.width && p.height === d.height));
   const diag = (phone?.inches || Math.hypot(d.width, d.height) / d.density) * 2.54;
   const k = diag / Math.hypot(d.width, d.height);
   return [d.width * k, d.height * k];
@@ -82,7 +82,7 @@ function render() {
   const cm = Math.max(2, Math.min(7, Math.floor((h - BENCH - 12) / Math.max(15.5, ...sizes.map((s) => s[1])))));
   if (!devices.length) {
     const b = el('button', { textContent: 'New device', className: 'primary', onclick: openCreate });
-    shelf.replaceChildren(el('div', { className: 'empty' }, el('h2', { textContent: 'The bench is empty' }), el('p', { textContent: 'Pick a phone and an Android version, and it runs here on your computer.' }), b));
+    shelf.replaceChildren(el('div', { className: 'empty' }, el('h2', { textContent: 'The bench is empty' }), el('p', { textContent: info.ios ? 'Pick an Android phone or an iPhone, and it runs here on your Mac.' : 'Pick a phone and an Android version, and it runs here on your computer.' }), b));
   } else {
     const focus = document.activeElement?.dataset?.id;
     const keep = shelf.scrollLeft;
@@ -95,7 +95,7 @@ function render() {
       body.style.width = `${(Math.round(sizes[i][0] * cm) + 4) * U}px`;
       body.style.height = `${(Math.round(sizes[i][1] * cm) + 4) * U}px`;
       const b = el('button', { className: `phone ${d.state}`, onclick: () => { choose(d.id); render(); pet.show('visit'); } }, body,
-        el('div', { className: 'cap' }, el('span', {}, el('b', { textContent: d.name }), el('small', { textContent: /Android \d/.test(d.name) ? `API ${d.api}` : `Android ${versionName(d)}` }))));
+        el('div', { className: 'cap' }, el('span', {}, el('b', { textContent: d.name }), el('small', { textContent: d.ios ? `iOS ${d.api}` : /Android \d/.test(d.name) ? `API ${d.api}` : `Android ${versionName(d)}` }))));
       b.dataset.id = d.id;
       b.setAttribute('role', 'option');
       b.setAttribute('aria-selected', d.id === selected);
@@ -113,12 +113,12 @@ function render() {
   $('dev').hidden = !d;
   if (d) {
     $('dev-name').textContent = d.name;
-    $('dev-info').textContent = `Android ${versionName(d)} (API ${d.api}), ${d.width} × ${d.height}${d.ram ? `, ${+(d.ram / 1024).toFixed(1)} GB memory` : ''}`;
+    $('dev-info').textContent = `${d.ios ? `iOS ${d.api}` : `Android ${versionName(d)} (API ${d.api})`}, ${d.width} × ${d.height}${d.ram ? `, ${+(d.ram / 1024).toFixed(1)} GB memory` : ''}`;
     setButton('power', d.state === 'off' ? 'play' : 'stop', d.state === 'off' ? 'Start' : 'Stop');
     $('power').className = d.state === 'off' ? 'primary' : 'danger';
     $('power').disabled = busyPower.has(d.id) && d.state === 'off';
     $('more').disabled = d.state === 'booting';
-    for (const b of $('menu').children) b.hidden = !b.classList.contains(d.state === 'off' ? 'off' : 'on');
+    for (const b of $('menu').children) b.hidden = !b.classList.contains(d.state === 'off' ? 'off' : 'on') || (b.dataset.os && b.dataset.os !== (d.ios ? 'ios' : 'android'));
   }
   tellCat();
   $('l-plain').disabled = !$('project').value;
@@ -176,7 +176,7 @@ $('menu').onclick = async (e) => {
     refresh();
   }
   else {
-    pet.show({ rotate: 'spin', dark: 'shades', shot: 'camera', apk: 'crate' }[act]);
+    pet.show({ rotate: 'spin', dark: 'shades', shot: 'camera', apk: 'crate', app: 'crate' }[act]);
     await guard(bench.action({ id: d.id, name: act }));
   }
 };
@@ -190,6 +190,9 @@ function fillProjects(pick) {
 function fillModules() {
   const p = info.projects.find((x) => x.dir === $('project').value);
   $('module').replaceChildren(...(p?.modules || []).map((m) => el('option', { value: m, textContent: m || '(root)' })));
+  $('module-l').textContent = p?.ios ? 'Scheme' : 'Module';
+  $('variant-l').textContent = p?.ios ? 'Configuration' : 'Variant';
+  $('connect').hidden = $('connect-hint').hidden = !!p?.ios; // that button is for Android Studio
   render();
 }
 $('project').onchange = () => { fillModules(); pet.show('folder'); };
@@ -223,6 +226,18 @@ bench.onSelected((id) => { if (devices.some((d) => d.id === id)) { selected = id
 bench.onProjects(async () => { const keep = $('project').value; info.projects = (await bench.init()).projects; fillProjects(keep || info.projects[0]?.dir); });
 $('run').onclick = async () => {
   if (building) { cancelled = true; bench.cancelBuild(); return; }
+  // An iPhone app needs an iPhone, so switch to one that fits.
+  const wantIos = !!info.projects.find((p) => p.dir === $('project').value)?.ios;
+  if (!!current()?.ios !== wantIos) {
+    const fit = devices.filter((d) => !!d.ios === wantIos);
+    if (!fit.length) {
+      pet.show('help', wantIos ? 'This is an iPhone app. Make an iPhone first.' : 'This is an Android app. Make an Android phone first.', 6500);
+      if (info.ios) $('c-os').value = wantIos ? 'ios' : 'android';
+      openCreate();
+      return;
+    }
+    choose((fit.find((d) => d.state === 'ready') || fit[0]).id);
+  }
   building = true;
   cancelled = false;
   render();
@@ -244,8 +259,11 @@ const KINDS = {
 };
 let autoName = true;
 let plan = null;
+let iphones = { types: [], versions: [] };
+const makingIos = () => $('c-os').value === 'ios';
 const phoneNow = () => {
-  const v = document.querySelector('#phones input:checked').value;
+  const v = document.querySelector('#phones input:checked')?.value;
+  if (makingIos()) return iphones.types.find((t) => t.id === v) || { name: 'iPhone' };
   return v === 'custom' ? { name: 'Custom phone', width: +$('c-w').value, height: +$('c-h').value, density: +$('c-d').value } : info.phones[+v];
 };
 const imageNow = () => cat.images.find((i) => i.path === $('c-kind').value);
@@ -253,6 +271,17 @@ const imageNow = () => cat.images.find((i) => i.path === $('c-kind').value);
 function buildPhoneList() {
   const box = $('phones');
   const row = (value, name, res) => el('label', {}, el('input', { type: 'radio', name: 'phone', value }), el('span', { textContent: name }), el('small', { textContent: res }));
+  box.replaceChildren();
+  if (makingIos()) {
+    for (const f of ['iPhone', 'iPad']) {
+      const some = iphones.types.filter((t) => t.family === f);
+      if (some.length) box.append(el('h3', { textContent: f }), ...some.map((t) => row(t.id, t.name, '')));
+    }
+    if (box.querySelector('input')) box.querySelector('input').checked = true;
+    $('custom').hidden = true;
+    box.onchange = fillIos;
+    return;
+  }
   let brand = '';
   info.phones.forEach((p, i) => {
     if (p.brand !== brand) { brand = p.brand; box.append(el('h3', { textContent: brand })); }
@@ -263,9 +292,54 @@ function buildPhoneList() {
   box.onchange = () => { $('custom').hidden = document.querySelector('#phones input:checked').value !== 'custom'; suggest(); };
 }
 function suggest() {
+  if (makingIos()) {
+    if (autoName) $('c-name').value = phoneNow().name;
+    return;
+  }
   if (autoName && imageNow()) $('c-name').value = `${phoneNow().name.replace(/ \(open\)/, '')} Android ${imageNow().android}`;
 }
 $('c-name').oninput = () => { autoName = !$('c-name').value; };
+/** The iOS versions this model runs, and what is still needed. */
+function fillIos() {
+  const fits = iphones.versions.filter((v) => v.types.includes(phoneNow().id));
+  const keep = $('c-api').value;
+  $('c-api').replaceChildren(...(fits.length ? fits.map((v) => el('option', { value: v.id, textContent: `iOS ${v.version}` })) : [el('option', { value: '', textContent: 'Newest iOS' })]));
+  if (fits.some((v) => v.id === keep)) $('c-api').value = keep;
+  $('c-plan').textContent = {
+    noxcode: "iPhones run on Apple's own simulator, which is part of Xcode. It's free, but large. Open Xcode once after installing it, then come back here.",
+    setup: 'Open Xcode once and let it finish setting up, then come back here.',
+  }[iphones.state] || (fits.length ? 'Everything needed is already downloaded' : 'Downloads the newest iOS from Apple first. It is several GB.');
+  $('c-xcode').hidden = iphones.state !== 'noxcode';
+  $('c-go').disabled = iphones.state !== 'ready' || !iphones.types.length;
+  suggest();
+}
+/** Switch the dialog between Android phones and iPhones. */
+async function fillCreate() {
+  const ios = makingIos();
+  document.querySelectorAll('#create [data-android]').forEach((n) => { n.hidden = ios; });
+  $('c-api-l').textContent = ios ? 'iOS version' : 'Android version';
+  $('c-err').textContent = $('c-src').textContent = $('c-plan').textContent = '';
+  $('c-xcode').hidden = true;
+  $('c-go').disabled = true;
+  if (ios) {
+    const got = await bench.iosInfo();
+    if (!makingIos()) return;
+    iphones = got;
+    buildPhoneList();
+    fillIos();
+    return;
+  }
+  if (!document.querySelector('#phones input[value="0"]')) buildPhoneList();
+  const got = await bench.catalog();
+  if (makingIos()) return;
+  cat = got;
+  const keep = $('c-api').value;
+  fillApis();
+  if (cat.images.some((i) => i.api === keep)) { $('c-api').value = keep; fillKinds(); }
+  $('c-src').textContent = cat.live ? '' : `Google's version list couldn't be reached, so this is the list from ${cat.asOf}.`;
+}
+$('c-os').onchange = () => { autoName = true; fillCreate().catch((e) => { $('c-err').textContent = e.message; }); };
+$('c-xcode').onclick = () => bench.getXcode();
 function fillApis() {
   const apis = [...new Set(cat.images.map((i) => i.api))].sort((a, b) => parseFloat(b) - parseFloat(a));
   $('c-api').replaceChildren(...apis.map((a) => {
@@ -292,33 +366,31 @@ async function showPlan() {
   $('c-go').disabled = true;
   try {
     const p = await bench.plan(img.path);
-    if (imageNow() !== img) return;
+    if (makingIos() || imageNow() !== img) return;
     plan = p;
     $('c-go').disabled = false;
     $('c-plan').textContent = p.bytes ? `Downloads ${gb(p.bytes)} from Google first` : 'Everything needed is already downloaded';
   } catch (e) { $('c-err').textContent = e.message; }
 }
-$('c-api').onchange = fillKinds;
+$('c-api').onchange = () => (makingIos() ? fillIos() : fillKinds());
 $('c-kind').onchange = showPlan;
 async function openCreate() {
   $('c-err').textContent = '';
   autoName = true;
   $('create').showModal();
-  try {
-    const keep = $('c-api').value;
-    cat = await bench.catalog();
-    fillApis();
-    if (keep) { $('c-api').value = keep; fillKinds(); }
-    $('c-src').textContent = cat.live ? '' : `Google's version list couldn't be reached, so this is the list from ${cat.asOf}.`;
-  } catch (e) { $('c-err').textContent = e.message; }
+  try { await fillCreate(); } catch (e) { $('c-err').textContent = e.message; }
 }
 $('new').onclick = openCreate;
 $('create-form').onsubmit = async (e) => {
   if (e.submitter?.value !== 'go') return;
   e.preventDefault();
+  const p = phoneNow();
+  if (makingIos()) {
+    const version = $('c-api').value;
+    return finishCreate(!version, () => bench.createIphone({ name: $('c-name').value, type: p.id, version }));
+  }
   const need = plan;
   if (!need) return;
-  const p = phoneNow();
   const req = { name: $('c-name').value, phone: { width: p.width, height: p.height, density: p.density }, imagePath: $('c-kind').value, ram: +$('c-ram').value, storage: +$('c-disk').value, accepted: [] };
   for (const l of need.licenses) {
     $('lic-text').textContent = l.text;
@@ -329,27 +401,34 @@ $('create-form').onsubmit = async (e) => {
     if ($('license').returnValue !== 'yes') { $('c-err').textContent = "The device can't be created without accepting the terms."; return; }
     req.accepted.push(l.id);
   }
+  return finishCreate(need.bytes, () => bench.create(req));
+};
+async function finishCreate(downloads, make) {
   $('c-err').textContent = '';
   let created = false;
-  if (need.bytes) { $('b-title').textContent = 'Getting ready'; $('b-info').textContent = ''; $('b-bar').removeAttribute('value'); $('busy').showModal(); }
+  $('c-go').disabled = true;
+  if (downloads) { $('b-title').textContent = 'Getting ready'; $('b-info').textContent = ''; $('b-bar').removeAttribute('value'); $('busy').showModal(); }
   try {
-    choose(await bench.create(req));
+    choose(await make());
     $('create').close();
     created = true;
-    cat = await bench.catalog();
-    checkAccel();
-  } catch (err) { $('c-err').textContent = err.message; showPlan(); }
+    if (!makingIos()) { cat = await bench.catalog(); checkAccel(); }
+  } catch (err) {
+    if (makingIos()) await fillCreate().catch(() => {}); else showPlan();
+    $('c-err').textContent = err.message;
+  }
   pet.download = null;
   $('busy').close();
   await refresh();
   if (created) pet.show('assemble', 'Building your new phone! Watch the pegboard!', 7000);
-};
+}
 bench.onProgress((p) => {
   pet.download = p.frac;
   $('b-title').textContent = `${p.stage} ${p.label}`;
   if (p.frac == null) { $('b-bar').removeAttribute('value'); $('b-info').textContent = 'This can take a few minutes.'; }
-  else { $('b-bar').value = p.frac; $('b-info').textContent = `${gb(p.frac * p.size)} of ${gb(p.size)}, file ${p.step} of ${p.steps}`; }
-  $('b-cancel').disabled = p.frac == null;
+  else { $('b-bar').value = p.frac; $('b-info').textContent = !p.size ? `${Math.round(p.frac * 100)}%` : `${gb(p.frac * p.size)} of ${gb(p.size)}, file ${p.step} of ${p.steps}`; }
+  $('b-cancel').disabled = p.frac == null && !!p.size;
+  $('b-cancel').textContent = p.size ? 'Pause download' : 'Stop download';
 });
 $('b-cancel').onclick = () => bench.cancelInstall();
 $('busy').oncancel = (e) => e.preventDefault();
@@ -364,7 +443,7 @@ function nextStep() {
   if (!devices.length) return ['Click New device to get your first phone.', 'new'];
   if (building) return ['Building your app. Watch the log below.'];
   if (d.state === 'booting') return ['The phone is still starting. Hang on.'];
-  if (!$('project').value) return ['Click Browse and pick your Android project folder.', 'browse'];
+  if (!$('project').value) return ['Click Browse and pick your project folder.', 'browse'];
   if (d.state === 'off') return ["Press Build and run. I'll start the phone too.", 'run'];
   return ['Press Build and run to try your app. More has screenshots and dark mode.', 'run'];
 }
@@ -543,6 +622,7 @@ $('warn-help').onclick = () => bench.help();
   selected = info.device || null;
   $('p-short').hidden = !info.shortcut;
   if (info.mac) document.querySelectorAll('[data-mac]').forEach((n) => { n.textContent = n.dataset.mac; });
+  $('c-os-row').hidden = !info.ios;
   buildPhoneList();
   $('variant').value = info.last.variant || 'debug';
   fillProjects(info.last.dir);

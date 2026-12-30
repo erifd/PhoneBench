@@ -10,6 +10,7 @@ const studio = require('./lib/studio');
 const helper = require('./lib/helper');
 const { loadCatalog, licenses } = require('./lib/catalog');
 const { isWin, isMac, isArm } = require('./lib/platform');
+const ios = require('./lib/ios');
 const phones = require('./data/phones.json');
 
 if (!app.requestSingleInstanceLock()) app.exit();
@@ -31,6 +32,10 @@ async function image(p) {
   if (!img) throw new Error('That Android version is not available.');
   return img;
 }
+
+/** A project folder's details. iPhone projects are read by Xcode once, when they are added. */
+const isIos = (dir) => ios.supported && !!ios.projectFile(dir) && !['settings.gradle', 'settings.gradle.kts'].some((f) => fs.existsSync(path.join(dir, f)));
+const details = (dir) => (isIos(dir) ? { dir, name: path.basename(dir), modules: settings.schemes?.[dir] || [], ios: true } : project.inspect(dir));
 
 /** How to start this copy of Phonebench again. */
 const command = () => (app.isPackaged ? [process.env.PORTABLE_EXECUTABLE_FILE || process.execPath] : [process.execPath, app.getAppPath()]);
@@ -77,6 +82,35 @@ async function runFromStudio({ dir, module, variant, device: wanted }, reply) {
   await open(d, await ready(d), apk, appId, say);
 }
 
+async function runOnIphone(id, { dir, module, variant }) {
+  if (!details(dir).modules.includes(module)) throw new Error('Unknown scheme.');
+  const phone = (await ios.list([id])).find((d) => d.id === id);
+  if (!phone) throw new Error('That phone no longer exists.');
+  const boot = phone.state === 'ready' ? ios.show(id) : api.start({ id });
+  boot.catch(() => {});
+  const built = await ios.build({ dir, module, variant }, id, path.join(app.getPath('userData'), 'ios-builds'), log);
+  await boot;
+  log(`Installing ${path.basename(built.app)} on ${phone.name}`, 'cmd');
+  await ios.install(id, built.app);
+  await ios.launch(id, built, log);
+  log(`${built.appId} is running on ${phone.name}`, 'good');
+}
+
+async function iphoneAction(id, name) {
+  if (name === 'dark') await ios.toggleDark(id);
+  else if (name === 'shot') {
+    const { filePath } = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('pictures'), `iPhone-${Date.now()}.png`), filters: [{ name: 'PNG image', extensions: ['png'] }] });
+    if (filePath) { await ios.screenshot(id, filePath); log(`Saved ${filePath}`, 'good'); }
+  } else if (name === 'app') {
+    const { filePaths } = await dialog.showOpenDialog(win, { filters: [{ name: 'iPhone app', extensions: ['app'] }] });
+    if (filePaths[0]) {
+      log(`Installing ${path.basename(filePaths[0])}`, 'cmd');
+      await ios.install(id, filePaths[0]);
+      log('Installed. Open it from the Home Screen.', 'good');
+    }
+  } else throw new Error('Unknown action');
+}
+
 /** What the Android Studio plugin can see and do. */
 let studioSeen = 0;
 const forStudio = {
@@ -88,7 +122,7 @@ const forStudio = {
     const label = (d) => cat.images.find((i) => parseInt(i.api, 10) === parseInt(d.api, 10))?.android || d.api;
     const phonesNow = avd.list().map((d) => ({ id: d.id, name: d.name, android: label(d), state: live[d.id]?.state || 'off', serial: live[d.id]?.serial || '' }));
     const selected = phonesNow.some((d) => d.id === settings.device) ? settings.device : phonesNow[0]?.id || '';
-    return { phones: phonesNow, selected, projects: settings.projects || [] };
+    return { phones: phonesNow, selected, projects: (settings.projects || []).filter((p) => !isIos(p)) };
   },
   async screen(id) {
     const live = (await device.running(root()))[avd.find(id).id];
@@ -115,9 +149,9 @@ const api = {
   async init() {
     const known = [];
     for (const dir of settings.projects || []) {
-      try { known.push(project.inspect(dir)); } catch { /* moved or deleted */ }
+      try { known.push(details(dir)); } catch { /* moved or deleted */ }
     }
-    return { root: root(), java: project.findJava(settings.java), phones, projects: known, last: settings.last || {}, device: settings.device, shortcut: isWin, mac: isMac };
+    return { root: root(), java: project.findJava(settings.java), phones, projects: known, last: settings.last || {}, device: settings.device, shortcut: isWin, mac: isMac, ios: ios.supported };
   },
   async catalog() {
     const c = await getCatalog();
@@ -126,7 +160,7 @@ const api = {
   },
   async devices() {
     const live = await device.running(root());
-    return avd.list().map((d) => ({ ...d, ...(live[d.id] || { state: 'off' }) }));
+    return [...avd.list().map((d) => ({ ...d, ...(live[d.id] || { state: 'off' }) })), ...await ios.list(settings.iphones)];
   },
   async plan(imagePath) {
     const list = sdk.missing(root(), await getCatalog(), await image(imagePath));
@@ -150,9 +184,28 @@ const api = {
     } finally { installing = null; }
     return avd.create({ name, phone, image: img, ram, storage });
   },
+  iosInfo: () => ios.info(),
+  getXcode: () => shell.openExternal(ios.GET_XCODE),
+  async createIphone({ name, type, version }) {
+    if (installing) throw new Error('A download is already running.');
+    if (!version) {
+      installing = new AbortController();
+      try { await ios.downloadIos((frac) => send('progress', { stage: 'Downloading', label: 'iOS from Apple', frac }), installing.signal); } catch (e) {
+        throw installing.signal.aborted ? new Error('Download stopped.') : e;
+      } finally { installing = null; }
+    }
+    const id = await ios.create({ name, type, version });
+    save({ iphones: [...(settings.iphones || []), id] });
+    return id;
+  },
   cancelInstall() { installing?.abort(); },
   accel: () => sdk.accelProblem(root()),
   async start({ id, wipe, cold }) {
+    if (ios.owns(id)) {
+      log('Starting the phone', 'cmd');
+      await ios.start(id, { wipe });
+      return log('The phone is ready.', 'good');
+    }
     const d = avd.find(id);
     // Virtual devices are often made on another computer and moved, or their Android version was removed.
     if (!fs.existsSync(sdk.paths(root()).emulator)) throw new Error('The emulator is not installed yet. Create a device here to download it.');
@@ -164,13 +217,18 @@ const api = {
     await device.start(root(), d, { wipe, cold });
     log(`${d.name} is ready.`, 'good');
   },
-  stop: (id) => device.stop(root(), id),
+  stop: (id) => (ios.owns(id) ? ios.stop(id) : device.stop(root(), id)),
   async remove(id) {
+    if (ios.owns(id)) {
+      await ios.remove(id);
+      return save({ iphones: (settings.iphones || []).filter((x) => x !== id) });
+    }
     avd.find(id);
     if ((await device.running(root()))[id]) throw new Error('Stop the device first.');
     avd.remove(id);
   },
   async action({ id, name }) {
+    if (ios.owns(id)) return iphoneAction(id, name);
     const r = root();
     const s = await device.serialFor(r, id);
     if (name === 'rotate') await device.adb(r, ['-s', s, 'emu', 'rotate']);
@@ -191,14 +249,18 @@ const api = {
     } else throw new Error('Unknown action');
   },
   async screen(serial) {
+    if (ios.owns(serial)) return ios.preview(serial);
     if (!/^emulator-\d+$/.test(serial)) return null;
     const r = await device.adb(root(), ['-s', serial, 'exec-out', 'screencap', '-p'], { binary: true, timeout: 8000 });
     return r.code === 0 && r.out.length > 100 ? `data:image/png;base64,${r.out.toString('base64')}` : null;
   },
   async pickProject() {
-    const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: 'Choose an Android Studio project' });
+    const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openDirectory'], title: ios.supported ? 'Choose an Android Studio or Xcode project' : 'Choose an Android Studio project' });
     if (!filePaths[0]) return null;
-    const info = project.inspect(filePaths[0]);
+    // On a Mac someone may pick the Xcode project itself, not the folder it is in.
+    const dir = /\.(xcodeproj|xcworkspace)$/.test(filePaths[0]) ? path.dirname(filePaths[0]) : filePaths[0];
+    if (isIos(dir)) save({ schemes: { ...settings.schemes, [dir]: await ios.schemes(dir) } });
+    const info = details(dir);
     // Share Android Studio's SDK unless Phonebench is already set up elsewhere.
     const theirs = project.sdkDir(info.dir);
     if (theirs && !settings.sdk && !fs.existsSync(sdk.paths(root()).emulator)) save({ sdk: theirs });
@@ -208,6 +270,8 @@ const api = {
   async runApp({ id, dir, module, variant }) {
     if (!(settings.projects || []).includes(dir)) throw new Error('Choose the project again.');
     save({ last: { dir, module, variant } });
+    if (isIos(dir) !== ios.owns(id)) throw new Error(isIos(dir) ? 'This is an iPhone app. Select an iPhone or iPad first.' : 'This is an Android app. Select an Android phone first.');
+    if (ios.owns(id)) return runOnIphone(id, { dir, module, variant });
     const r = root();
     const d = avd.find(id);
     // Build and boot at the same time; most of the wait overlaps.
@@ -233,7 +297,7 @@ const api = {
     });
     if (!ok) throw new Error('Windows did not allow the shortcut.');
   },
-  cancelBuild: () => project.cancel(),
+  cancelBuild: () => { project.cancel(); ios.cancel(); },
   async pickFolder(which) {
     const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
     const dir = filePaths[0];
@@ -317,4 +381,4 @@ app.whenReady().then(() => {
 });
 app.on('window-all-closed', () => app.quit());
 // Running phones stay open on purpose, so Android Studio can keep using them.
-app.on('will-quit', () => { installing?.abort(); project.cancel(); device.stopLog(); helper.close(); });
+app.on('will-quit', () => { installing?.abort(); project.cancel(); device.stopLog(); ios.cancel(); ios.stopLog(); helper.close(); });
