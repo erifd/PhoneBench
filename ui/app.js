@@ -319,7 +319,8 @@ function fillIos() {
   if (fits.some((v) => v.id === keep)) $('c-api').value = keep;
   $('c-plan').textContent = {
     noxcode: "iPhones run on Apple's own simulator, which is part of Xcode. It's free, but large. Open Xcode once after installing it, then come back here.",
-    setup: 'Open Xcode once and let it finish setting up, then come back here.',
+    setup: `Open Xcode once and let it finish setting up, then come back here. Xcode said: ${iphones.why}`,
+    slow: "Xcode's simulator isn't answering. Restart the Mac, open Xcode once, then try again.",
   }[iphones.state] || (fits.length ? 'Everything needed is already downloaded' : 'Downloads the newest iOS from Apple first. It is several GB.');
   $('c-xcode').hidden = iphones.state !== 'noxcode';
   $('c-go').disabled = iphones.state !== 'ready' || !iphones.types.length;
@@ -334,6 +335,9 @@ async function fillCreate() {
   $('c-xcode').hidden = true;
   $('c-go').disabled = true;
   if (ios) {
+    $('c-api').replaceChildren(el('option', { value: '', textContent: 'Checking' }));
+    document.getElementById('phones').replaceChildren();
+    $('c-plan').textContent = 'Asking Xcode what it has. The first time can take a few minutes.';
     const got = await bench.iosInfo();
     if (!makingIos()) return;
     iphones = got;

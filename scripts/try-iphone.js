@@ -9,7 +9,12 @@ const xcode = require('../lib/xcode');
 const { run } = require('../lib/util');
 
 (async () => {
-  const i = await ios.info();
+  let i;
+  for (let n = 0; n < 2 && i?.state !== 'ready'; n++) {
+    const began = Date.now();
+    i = await ios.info();
+    console.log(`Xcode answered "${i.state}" after ${Math.round((Date.now() - began) / 1000)} s ${i.why || ''}`);
+  }
   const type = i.types.find((t) => t.family === 'iPhone' && i.versions[0]?.types.includes(t.id));
   if (!type) throw new Error(`No iPhone available (${i.state})`);
   console.log(`${type.name}, iOS ${i.versions[0].version}, ${ios.xcode()}`);

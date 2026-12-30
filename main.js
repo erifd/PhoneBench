@@ -188,7 +188,7 @@ const api = {
   },
   async devices() {
     const live = await device.running(root());
-    return [...avd.list().map((d) => ({ ...d, ...(live[d.id] || { state: 'off' }) })), ...await ios.list(settings.iphones)];
+    return [...avd.list().map((d) => ({ ...d, ...(live[d.id] || { state: 'off' }) })), ...await ios.glance(settings.iphones)];
   },
   async plan(imagePath) {
     const list = sdk.missing(root(), await getCatalog(), await image(imagePath));

@@ -59,6 +59,16 @@ test('iPhones', { skip: process.platform === 'win32' }, async (t) => {
     await assert.rejects(ios.install(id, path.join(tmp, 'Phone.app')), /real iPhone/);
     await assert.rejects(ios.install(id, tmp), /Info\.plist/);
   });
+  await t.test('says why Xcode refused, and never holds up the window', async () => {
+    process.env.FAKE_BROKEN = '1';
+    const i = await ios.info(); delete process.env.FAKE_BROKEN;
+    assert.equal(i.state, 'setup'); assert.match(i.why, /license/);
+    assert.equal((await ios.glance([id])).length, 1);
+    process.env.FAKE_SLOW = '4500';
+    const began = Date.now(); const both = [ios.glance([id]), ios.glance([id])]; delete process.env.FAKE_SLOW;
+    for (const l of await Promise.all(both)) assert.equal(l[0].id, id); // the last list it knew
+    assert.ok(Date.now() - began < 4000);
+  });
   await t.test('gets iOS when there is none, and deletes phones', async () => {
     const db = JSON.parse(fs.readFileSync(process.env.FAKE_SIM)); db.runtimes = false; fs.writeFileSync(process.env.FAKE_SIM, JSON.stringify(db));
     const none = await ios.info(); assert.equal(none.versions.length, 0); assert.ok(none.types.length);

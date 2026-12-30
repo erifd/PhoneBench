@@ -2,6 +2,8 @@
 // A stand-in for Apple's simctl, so the iPhone code can be tested without a Mac.
 const fs = require('fs');
 const f = process.env.FAKE_SIM;
+if (process.env.FAKE_BROKEN) { console.error('You have not agreed to the Xcode license agreements.'); process.exit(69); }
+if (process.env.FAKE_SLOW) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, Number(process.env.FAKE_SLOW));
 const db = fs.existsSync(f) ? JSON.parse(fs.readFileSync(f)) : { devices: { 'com.apple.CoreSimulator.SimRuntime.iOS-26-2': [{ udid: '00000000-0000-4000-8000-000000000001', name: 'From Xcode', state: 'Shutdown', isAvailable: true, deviceTypeIdentifier: 'T.iPhone-17' }] }, dark: false, runtimes: true };
 const save = () => fs.writeFileSync(f, JSON.stringify(db));
 const [cmd, ...a] = process.argv.slice(2);
