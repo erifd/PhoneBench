@@ -1,5 +1,5 @@
 'use strict';
-// Uses Phonebench's own code to create an iPhone, then build and open a small app on it. Run by the GitHub workflow.
+// Uses Phonebench's own code to create an iPhone, then build and open a small app on it. Run it on a Mac with Xcode.
 const os = require('os');
 const path = require('path');
 const fs = require('fs');

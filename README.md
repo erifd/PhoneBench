@@ -188,10 +188,10 @@ Uses [Ollama](https://ollama.com) to run an AI model on your computer. It's free
 | `studio-plugin/` | The plugin's source, build script and built file |
 | `lib/platform.js` | What differs between Windows, Intel Macs and Apple chips |
 | `test/` | Tests. Run them with `npm test`. |
-| `scripts/` | The iPhone check that GitHub runs, and its small app |
+| `scripts/` | An iPhone check to run on a Mac with `node scripts/try-iphone.js`, and its small app |
 | `.github/workflows/build.yml` | Builds and checks the Windows and Mac apps on GitHub |
 
-**Builds on GitHub:** every push to `main` tests the code on Windows, an Apple chip Mac and an Intel Mac, builds the apps, and opens each one to check that it starts. It also builds a small app with the Phonebench scheme and runs it on an iPhone. To get the files, open the **Actions** tab, click the run and scroll to **Artifacts**.
+**Builds on GitHub:** every push to `main` tests the code on Windows, an Apple chip Mac and an Intel Mac, builds the apps, and opens each one to check that it starts. To get the files, open the **Actions** tab, click the run and scroll to **Artifacts**.
 
 - **To publish a version:** set the version in `package.json`, then push a tag such as `v1.7.0`. The workflow makes a draft release with all the files, and you press **Publish**.
 
