@@ -2,7 +2,11 @@
 // Uses Phonebench's own code to create an iPhone, then build and open a small app on it. Run by the GitHub workflow.
 const os = require('os');
 const path = require('path');
+const fs = require('fs');
 const ios = require('../lib/ios');
+const studio = require('../lib/studio');
+const xcode = require('../lib/xcode');
+const { run } = require('../lib/util');
 
 (async () => {
   const i = await ios.info();
@@ -23,6 +27,23 @@ const ios = require('../lib/ios');
   await ios.screenshot(id, path.resolve('iphone.png'));
   await ios.toggleDark(id);
   if (!printed) throw new Error("The app's own output never reached the log");
+
+  // The same app again, this time the way Xcode's Run button does it.
+  const copy = fs.mkdtempSync(path.join(os.tmpdir(), 'app-'));
+  fs.cpSync(dir, copy, { recursive: true });
+  xcode.connect(copy, module);
+  const names = await ios.schemes(copy);
+  if (!names.includes(module)) throw new Error(`The normal scheme is gone: ${names}`);
+  let got;
+  const handed = new Promise((ok) => { got = ok; });
+  await studio.serve(['false'], { xcode: async (job) => got(job) });
+  const r = await run('/usr/bin/xcrun', ['xcodebuild', '-project', path.join(copy, 'Hello.xcodeproj'), '-scheme', xcode.SCHEME, '-destination', `platform=iOS Simulator,id=${id}`, '-quiet', 'build'], { timeout: 0 });
+  if (r.code !== 0) throw new Error(r.out);
+  const job = await Promise.race([handed, new Promise((_, no) => { setTimeout(() => no(new Error('Xcode never called Phonebench')), 60000); })]);
+  console.log('From Xcode:', job);
+  if (job.platform !== 'iphonesimulator') throw new Error('Wrong platform');
+  await ios.install(id, job.app);
+  await ios.launch(id, job, log);
   await ios.stop(id);
   await ios.remove(id);
   process.exit(0);

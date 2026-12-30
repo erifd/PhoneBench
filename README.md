@@ -61,6 +61,16 @@ Apple's simulator is part of Xcode and only runs on Macs, so this isn't in the W
 2. In Phonebench, click **New device** and set **Kind of phone** to **iPhone or iPad**. If no iOS version is installed, it downloads the newest one. It is several GB.
 3. Click **Browse**, choose the folder with your Xcode project, pick a scheme and click **Build and run**.
 
+### Run from Xcode
+
+1. In Phonebench, choose your Xcode project and click **Add to Xcode**.
+2. In Xcode, click the scheme name at the top and choose **Phonebench**, then any iPhone simulator next to it.
+3. Press the Run button. Xcode builds the app, and Phonebench installs and opens it on your selected phone.
+
+This does the job of the Android Studio plugin. Apple doesn't allow plugins like that in Xcode, so there is no panel. To make a new app, use **File > New > Project** in Xcode, then add it the same way.
+
+For breakpoints, use your app's normal scheme. The iPhones you make in Phonebench are in Xcode's own device list too.
+
 Dark mode, screenshots, live previews and the log work as they do for Android. Only apps built for the simulator run, not App Store apps or `.ipa` files. The Android Studio plugin is for Android only.
 
 ## What everything in the app does
@@ -171,6 +181,7 @@ Uses [Ollama](https://ollama.com) to run an AI model on your computer. It's free
 | `main.js`, `preload.js` | The Electron main process and its bridge to the window |
 | `lib/` | Downloads, phones, the emulator, Gradle builds, the Android Studio link and the AI helper |
 | `lib/ios.js` | iPhones and iPads, through Xcode |
+| `lib/xcode.js`, `lib/phonebench-xcode.sh` | The Phonebench scheme for Xcode |
 | `ui/` | The window: `app.js` for logic, `art.js` for the bench, `cat.js` for the cat |
 | `data/` | Phone presets, and a saved list of Android versions for when Google's can't be reached |
 | `docs/guide.md` | The guide the AI helper answers from |
@@ -180,9 +191,9 @@ Uses [Ollama](https://ollama.com) to run an AI model on your computer. It's free
 | `scripts/` | The iPhone check that GitHub runs, and its small app |
 | `.github/workflows/build.yml` | Builds and checks the Windows and Mac apps on GitHub |
 
-**Builds on GitHub:** every push to `main` tests the code on Windows, an Apple chip Mac and an Intel Mac, builds the apps, and opens each one to check that it starts. It also builds a small app and runs it on an iPhone. To get the files, open the **Actions** tab, click the run and scroll to **Artifacts**.
+**Builds on GitHub:** every push to `main` tests the code on Windows, an Apple chip Mac and an Intel Mac, builds the apps, and opens each one to check that it starts. It also builds a small app with the Phonebench scheme and runs it on an iPhone. To get the files, open the **Actions** tab, click the run and scroll to **Artifacts**.
 
-- **To publish a version:** set the version in `package.json`, then push a tag such as `v1.6.0`. The workflow makes a draft release with all the files, and you press **Publish**.
+- **To publish a version:** set the version in `package.json`, then push a tag such as `v1.7.0`. The workflow makes a draft release with all the files, and you press **Publish**.
 
 **How the plugin connects:** while Phonebench is open, it runs a small server that only this computer can reach. Each session has a new secret token, saved in the `.phonebench` folder, and requests without it are refused.
 

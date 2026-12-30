@@ -50,7 +50,7 @@
         <label><span id="variant-l">Variant</span><input id="variant" value="debug" spellcheck="false"></label>
       </div>
       <button id="run" class="primary"><i></i><span>Build and run</span></button>
-      <button id="connect"><i data-icon="plug"></i>Add to Android Studio</button>
+      <button id="connect"><i data-icon="plug"></i><span>Add to Android Studio</span></button>
       <p class="hint" id="connect-hint">Adds a Phonebench panel and Run button to Android Studio.</p>
     </section>
   </aside>
@@ -130,6 +130,22 @@
       <li>Open your Android project. The <b>Phonebench</b> panel is on the right edge.</li>
     </ol>
     <footer><button type="button" id="l-plain">Add without the plugin</button><button class="primary">Done</button></footer>
+  </form>
+</dialog>
+
+<dialog id="xlink">
+  <form method="dialog">
+    <h2>Added to Xcode</h2>
+    <p>Xcode now has a <b>Phonebench</b> scheme for this project.</p>
+    <ol>
+      <li>Open the project in Xcode.</li>
+      <li>At the top, click the scheme name and choose <b>Phonebench</b>.</li>
+      <li>Next to it, choose any iPhone simulator.</li>
+      <li>Press the Run button. Xcode builds the app, and it opens on the phone selected here.</li>
+    </ol>
+    <p class="hint">For breakpoints, use your app's normal scheme instead and pick your Phonebench iPhone from Xcode's device list.</p>
+    <p class="err" id="x-err" role="alert"></p>
+    <footer><button type="button" id="x-open">Open in Xcode</button><button class="primary">Done</button></footer>
   </form>
 </dialog>
 

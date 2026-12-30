@@ -11,6 +11,7 @@ const helper = require('./lib/helper');
 const { loadCatalog, licenses } = require('./lib/catalog');
 const { isWin, isMac, isArm } = require('./lib/platform');
 const ios = require('./lib/ios');
+const xcode = require('./lib/xcode');
 const phones = require('./data/phones.json');
 
 if (!app.requestSingleInstanceLock()) app.exit();
@@ -90,10 +91,36 @@ async function runOnIphone(id, { dir, module, variant }) {
   boot.catch(() => {});
   const built = await ios.build({ dir, module, variant }, id, path.join(app.getPath('userData'), 'ios-builds'), log);
   await boot;
+  await openOnIphone(phone, built);
+}
+
+async function openOnIphone(phone, built) {
+  const { id } = phone;
   log(`Installing ${path.basename(built.app)} on ${phone.name}`, 'cmd');
   await ios.install(id, built.app);
   await ios.launch(id, built, log);
   log(`${built.appId} is running on ${phone.name}`, 'good');
+}
+
+/** An app that Xcode has just built with the Phonebench scheme. */
+async function runFromXcode({ app: built, appId, exe, platform }) {
+  try {
+    if (!ios.supported) throw new Error('iPhones only run on a Mac.');
+    if (platform !== 'iphonesimulator') throw new Error('Xcode built this for a real device. Pick any iPhone simulator next to the Phonebench scheme, then run again.');
+    if (![built, appId, exe].every((x) => x && typeof x === 'string') || !/^[\w.-]+$/.test(appId) || !/^\/.+\.app$/.test(built)) throw new Error('Xcode did not say which app it built.');
+    const all = await ios.list(settings.iphones);
+    const phone = all.find((d) => d.id === settings.device) || all.find((d) => d.state === 'ready') || all[0];
+    if (!phone) throw new Error('Make an iPhone first: click New device and choose iPhone or iPad. Then run again in Xcode.');
+    api.select(phone.id);
+    send('selected', phone.id);
+    if (phone.state === 'ready') await ios.show(phone.id); else await api.start({ id: phone.id });
+    await openOnIphone(phone, { app: built, appId, exe });
+  } catch (e) {
+    // Xcode has nowhere to show this, so bring Phonebench forward.
+    log(e.message, 'error');
+    win?.show();
+    throw e;
+  }
 }
 
 async function iphoneAction(id, name) {
@@ -115,6 +142,7 @@ async function iphoneAction(id, name) {
 let studioSeen = 0;
 const forStudio = {
   run: runFromStudio,
+  xcode: runFromXcode,
   seen() { if (Date.now() - studioSeen > 15000) send('studio', true); studioSeen = Date.now(); },
   async status() {
     const live = await device.running(root());
@@ -287,6 +315,15 @@ const api = {
     save({ last: { dir, module, variant } });
     studio.connect({ dir, module, variant });
     log(`Added "Phonebench" to the run menu of ${path.basename(dir)}. In Android Studio, pick it next to the green Run button.`, 'good');
+  },
+  connectXcode({ dir, module }) {
+    if (!(settings.projects || []).includes(dir) || !isIos(dir)) throw new Error('Choose the project again.');
+    xcode.connect(dir, module);
+    log(`Added the Phonebench scheme to ${path.basename(dir)}.`, 'good');
+  },
+  editApp(dir) {
+    if (!(settings.projects || []).includes(dir)) throw new Error('Choose the project again.');
+    return ios.edit(dir);
   },
   studioState: () => ({ connected: Date.now() - studioSeen < 15000, file: pluginFile() }),
   showPlugin: () => shell.showItemInFolder(pluginFile()),

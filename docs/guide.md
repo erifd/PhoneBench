@@ -121,6 +121,13 @@ It needs Xcode, which is free in the App Store. Install it, open it once and let
 Click Browse and choose the folder with your Xcode project. Pick a scheme, then click Build and run. The More button works as it does for Android, but installs apps built for the simulator, which end in .app. App Store apps and .ipa files do not run.
 To rotate an iPhone, use the controls on its own window.
 
+## Connect Xcode
+This works on a Mac. Click Browse and choose the folder of your Xcode project, then click Add to Xcode. It adds a scheme called Phonebench to the project.
+In Xcode, click the scheme name at the top and choose Phonebench. Choose any iPhone simulator next to it, then press Run. Xcode builds the app, and Phonebench installs and opens it on the phone you selected. Phonebench opens by itself if it was closed.
+To make a new iPhone app, use File, New, Project in Xcode, then add it to Phonebench the same way.
+For breakpoints, choose your app's normal scheme and pick your Phonebench iPhone from the device list in Xcode.
+There is no plugin for Xcode, because Apple only allows ones that edit text.
+
 ## Phonebench on a Mac
 Download the arm64 file for a Mac with an Apple chip (M1 or newer), or the x64 file for an Intel Mac. Open it and drag Phonebench into Applications.
 The first time, macOS says it cannot check the app. Click Done, open System Settings, Privacy and Security, scroll down and click Open Anyway.

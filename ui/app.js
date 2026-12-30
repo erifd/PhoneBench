@@ -192,7 +192,9 @@ function fillModules() {
   $('module').replaceChildren(...(p?.modules || []).map((m) => el('option', { value: m, textContent: m || '(root)' })));
   $('module-l').textContent = p?.ios ? 'Scheme' : 'Module';
   $('variant-l').textContent = p?.ios ? 'Configuration' : 'Variant';
-  $('connect').hidden = $('connect-hint').hidden = !!p?.ios; // that button is for Android Studio
+  $('connect').querySelector('span').textContent = p?.ios ? 'Add to Xcode' : 'Add to Android Studio';
+  $('connect-hint').textContent = p?.ios ? "Lets you run this app on your phone here with Xcode's Run button."
+    : `Adds a Phonebench panel and Run button to Android Studio.${info.ios && !p ? ' For Xcode, choose an Xcode project first.' : ''}`;
   render();
 }
 $('project').onchange = () => { fillModules(); pet.show('folder'); };
@@ -213,7 +215,17 @@ async function showLink() {
   $('l-state').textContent = s.connected ? 'Android Studio is connected.' : 'Not connected yet. This changes by itself once the plugin is running.';
   $('l-state').className = s.connected ? 'good' : '';
 }
-$('connect').onclick = () => { showLink(); $('link').showModal(); };
+$('connect').onclick = async () => {
+  const p = info.projects.find((x) => x.dir === $('project').value);
+  if (!p?.ios) { showLink(); $('link').showModal(); return; }
+  let ok = false;
+  await guard(bench.connectXcode({ dir: p.dir, module: $('module').value }).then(() => { ok = true; }));
+  if (!ok) return;
+  $('x-err').textContent = '';
+  $('xlink').showModal();
+  pet.show('plug');
+};
+$('x-open').onclick = () => bench.editApp($('project').value).catch((e) => { $('x-err').textContent = e.message; });
 $('l-show').onclick = () => { bench.showPlugin(); pet.show('folder'); };
 $('l-plain').onclick = async () => {
   $('link').close();
