@@ -2,8 +2,11 @@
 # Xcode runs this after building with the "Phonebench" scheme. It asks Phonebench to install and open the app.
 # Phonebench writes this file, so changes here are lost.
 here=$(cd "$(dirname "$0")" && pwd)
-# Do the work in the background, so Xcode doesn't wait.
-[ "$1" = go ] || { nohup "$0" go >/dev/null 2>&1 & exit 0; }
+# Do the work in the background, so Xcode doesn't wait. Not with nohup: macOS refuses it inside another nohup.
+if [ "$1" != go ]; then
+  (trap '' HUP; exec "$0" go) </dev/null >/dev/null 2>&1 &
+  exit 0
+fi
 
 clean() { printf '%s' "$1" | sed 's/[\\"]/\\&/g'; }
 field() { sed -n "s/.*\"$1\":\"\{0,1\}\([0-9a-z]*\).*/\1/p" "$here/session.json" 2>/dev/null; }
@@ -17,7 +20,7 @@ ask() {
 }
 
 if ! ask ping -m 3 >/dev/null; then
-  nohup __COMMAND__ >/dev/null 2>&1 &
+  __COMMAND__ </dev/null >/dev/null 2>&1 &
   tries=0
   until ask ping -m 3 >/dev/null; do
     tries=$((tries + 1))

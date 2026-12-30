@@ -42,8 +42,14 @@ test('Xcode: the script opens Phonebench and hands over the app', { skip: proces
   const file = xcode.writeScript(home, ['/usr/bin/touch', opened]);
   const env = { ...process.env, TARGET_BUILD_DIR: '/tmp/a "b" \\c', FULL_PRODUCT_NAME: 'My App.app', PRODUCT_BUNDLE_IDENTIFIER: 'com.x', EXECUTABLE_NAME: 'My App', PLATFORM_NAME: 'iphonesimulator' };
   assert.equal(spawnSync(file, { env }).status, 0);
-  while (!fs.existsSync(opened)) await new Promise((r) => setTimeout(r, 50)); // it was closed, so the script opened it
+  // It was closed, so the script opens it. If not, show what the script did instead of waiting forever.
+  for (let i = 0; !fs.existsSync(opened); i++) {
+    if (i > 200) assert.fail(`Phonebench was not opened:\n${spawnSync('/bin/sh', ['-x', file, 'go'], { env, timeout: 5000, encoding: 'utf8' }).stderr}`);
+    await new Promise((r) => setTimeout(r, 50));
+  }
   const srv = await serve(['x'], { xcode: async (j) => got(j) });
+  const slow = setTimeout(() => got('The script never called back'), 15000);
   assert.deepEqual(await job, { app: '/tmp/a "b" \\c/My App.app', appId: 'com.x', exe: 'My App', platform: 'iphonesimulator' });
+  clearTimeout(slow);
   srv.close(); srv.closeAllConnections();
 });
