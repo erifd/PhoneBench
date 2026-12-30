@@ -1,6 +1,6 @@
 # Phonebench
 
-Run Android phones on a Windows PC and test your Android Studio projects on them, without owning a phone.
+Run Android phones on a Windows PC or a Mac and test your Android Studio projects on them, without owning a phone.
 
 Phonebench has three parts:
 
@@ -8,23 +8,37 @@ Phonebench has three parts:
 | --- | --- |
 | **The app** | Creates and runs the phones, and builds and installs your projects |
 | **The Android Studio plugin** | Lets you do that from inside Android Studio |
-| **The AI helper** | Answers questions about the app and explains errors, on your own PC |
+| **The AI helper** | Answers questions about the app and explains errors, on your own computer |
 
 The phones run on Google's official Android Emulator. They copy the screen size and approximate density of real models, but all of them run Google's version of Android. A Galaxy here does not have Samsung's One UI.
 
 ## What you need
 
-- Windows 10 or 11, 64-bit
+- Windows 10 or 11, 64-bit, or a Mac with macOS 13 or newer (Apple chip or Intel). The AI helper needs macOS 14.
 - About 10 GB of free disk space for the first phone
-- Windows Hypervisor Platform turned on, in Windows Features. Without it phones are very slow or won't start.
+- On Windows, Windows Hypervisor Platform turned on in Windows Features. Without it phones are very slow or won't start.
 - Android Studio, to build projects and use the plugin. Phonebench also uses its copy of Java.
-- Node.js 22.12 or newer, only to run from source or build the exe
+- Node.js 22.12 or newer, only to run from source or build it yourself
 
 ## Install
 
-**As an exe:** double-click `build-exe.cmd`. It creates `Phonebench.exe`, a single file you can move anywhere. The finished exe doesn't need Node or this folder. Run the script again after changing the code.
+### Windows
 
-**From source:**
+Download `Phonebench.exe` from this repo's Releases page and open it. It's a single file you can keep anywhere.
+
+To build it yourself, double-click `build-exe.cmd`. Run it again after changing the code.
+
+### Mac
+
+1. Download `Phonebench-mac-arm64.dmg` for an Apple chip (M1 or newer), or `Phonebench-mac-x64.dmg` for an Intel Mac.
+2. Open it and drag Phonebench into **Applications**.
+3. Open Phonebench. The first time, macOS says it can't check the app. Click **Done**, then go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+
+macOS asks because the app isn't registered with Apple, which needs a paid developer account.
+
+To build it yourself on a Mac, run `npm install`, then `npm run dist:mac`. The files appear in `dist`.
+
+### From source, on either
 
 ```
 npm install
@@ -47,7 +61,7 @@ In PowerShell, use `npm.cmd` if `npm` is blocked.
 | --- | --- |
 | Phones | Click one to select it. They are drawn to scale, and running ones show a live preview. The phone itself opens in its own window. |
 | New device | Creates a phone from 24 presets or a custom size, with Android 7 to 17 |
-| Settings | Changes the Android SDK folder, the Java used for builds and how the cat behaves, and adds a desktop shortcut |
+| Settings | Changes the Android SDK folder, the Java used for builds and how the cat behaves, and adds a desktop shortcut (Windows) |
 | Ask the cat | Opens the AI helper |
 | The cat | Click it for a tip about what to do next. It also reacts to what you do. |
 
@@ -80,12 +94,12 @@ The plugin file is `studio-plugin/phonebench-studio.jar`. It was built and teste
 ### Install the plugin
 
 1. Open Phonebench once, so the plugin can find it.
-2. In Android Studio, open **File > Settings > Plugins**.
+2. In Android Studio, open **File > Settings > Plugins**, or **Android Studio > Settings > Plugins** on a Mac.
 3. Click the gear, then **Install Plugin from Disk**.
 4. Choose `phonebench-studio.jar`, click **OK**, and restart if asked.
 5. Open your Android project.
 
-If you use only the exe, click **Add to Android Studio** in Phonebench to find its copy of the plugin file.
+If you only downloaded the app, click **Add to Android Studio** in Phonebench to find its copy of the plugin file.
 
 ### What it adds
 
@@ -109,9 +123,9 @@ Click **Add to Android Studio**, then **Add without the plugin**. You get only t
 
 ## The AI helper
 
-Uses [Ollama](https://ollama.com) to run an AI model on your PC. It's free, needs no account, and your questions and logs stay on the PC.
+Uses [Ollama](https://ollama.com) to run an AI model on your computer. It's free, needs no account, and your questions and logs stay there.
 
-- If Ollama or a model is missing, the chat offers to install them. That is about 4 GB to download and needs about 9 GB free.
+- If Ollama or a model is missing, the chat offers to install them. On Windows that is about 4 GB to download and needs 9 GB free. On a Mac it is about 2.3 GB and needs 5 GB free.
 - Answers are based on `docs/guide.md`. Edit that file to change what the helper knows. Each `##` heading is one topic.
 - After an error, **Explain the last error** sends it the red log lines.
 - Without Ollama, the chat shows the matching part of the guide instead.
@@ -121,23 +135,24 @@ Uses [Ollama](https://ollama.com) to run an AI model on your PC. It's free, need
 
 | Problem | Try this |
 | --- | --- |
-| Red bar about hardware acceleration | Turn on Windows Hypervisor Platform and restart. Virtualization may also need turning on in the BIOS. |
+| Red bar about hardware acceleration | On Windows, turn on Windows Hypervisor Platform and restart. Virtualization may also need turning on in the BIOS. On a Mac, update macOS and restart. |
 | Android Studio only shows "Add Configuration" | The open project isn't an Android project. Open the right one from the Phonebench panel. |
-| The panel says Phonebench is out of date | Update Phonebench, or rebuild the exe, and open it again |
+| The panel says Phonebench is out of date | Get or build the latest Phonebench and open it again |
 | "No Java found" | Install Android Studio, or choose a JDK 17 or newer in Settings |
-| The app won't install because of native code | Add `x86_64` to `abiFilters`, or use a phone with Google services and Android 11 or newer |
+| The app won't install because of native code | Add `x86_64` (Windows, Intel Mac) or `arm64-v8a` (Apple chip) to `abiFilters`. On Windows and Intel Macs, a phone with Google services and Android 11 or newer may also work. |
 | Windows warns about the exe | It isn't code-signed. Click **More info > Run anyway**. |
+| macOS won't open the app | See step 3 under [Mac](#mac) |
 
 `docs/guide.md` covers more.
 
 ## Where things are stored
 
-| Location | Contents |
-| --- | --- |
-| `%LOCALAPPDATA%\Android\Sdk` | The emulator and Android versions, shared with Android Studio. Can be changed in Settings. |
-| `%USERPROFILE%\.android\avd` | The phones and everything on them |
-| `%APPDATA%\Phonebench` | Settings and the project list |
-| `%USERPROFILE%\.phonebench` | Files that connect Phonebench and Android Studio |
+| Windows | Mac | Contents |
+| --- | --- | --- |
+| `%LOCALAPPDATA%\Android\Sdk` | `~/Library/Android/sdk` | The emulator and Android versions, shared with Android Studio. Can be changed in Settings. |
+| `%USERPROFILE%\.android\avd` | `~/.android/avd` | The phones and everything on them |
+| `%APPDATA%\Phonebench` | `~/Library/Application Support/Phonebench` | Settings and the project list |
+| `%USERPROFILE%\.phonebench` | `~/.phonebench` | Files that connect Phonebench and Android Studio |
 
 ## For developers
 
@@ -149,9 +164,16 @@ Uses [Ollama](https://ollama.com) to run an AI model on your PC. It's free, need
 | `data/` | Phone presets, and a saved list of Android versions for when Google's can't be reached |
 | `docs/guide.md` | The guide the AI helper answers from |
 | `studio-plugin/` | The plugin's source, build script and built file |
+| `lib/platform.js` | What differs between Windows, Intel Macs and Apple chips |
 | `test/` | Tests. Run them with `npm test`. |
+| `.github/workflows/build.yml` | Builds and checks the Windows and Mac apps on GitHub |
 
-**How the plugin connects:** while Phonebench is open, it runs a small server that only this PC can reach. Each session has a new secret token, saved in `%USERPROFILE%\.phonebench`, and requests without it are refused.
+**Builds on GitHub:** every push to `main` tests the code on Windows, an Apple chip Mac and an Intel Mac, builds the apps, and opens each one to check that it starts. To get the files, open the **Actions** tab, click the run and scroll to **Artifacts**.
+
+- **To publish a version:** set the version in `package.json`, then push a tag such as `v1.5.0`. The workflow makes a draft release with all the files, and you press **Publish**.
+- **To test with a real phone:** in **Actions**, choose **Build**, click **Run workflow** and tick **Boot a real phone**. It starts an Android phone on an Intel Mac and installs Ollama on an Apple chip Mac. It takes longer.
+
+**How the plugin connects:** while Phonebench is open, it runs a small server that only this computer can reach. Each session has a new secret token, saved in the `.phonebench` folder, and requests without it are refused.
 
 **Rebuilding the plugin:** run `studio-plugin/build.sh "/path/to/Android Studio"` on Linux, macOS or WSL with JDK 21 or newer. Then install the new file in Android Studio.
 

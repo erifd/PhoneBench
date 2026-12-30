@@ -1,7 +1,7 @@
 # Phonebench guide
 
 ## What Phonebench is
-Phonebench runs Android phones on your PC so you can test apps without owning a phone. It uses Google's official Android Emulator. Each phone opens in its own window, and the bench shows a small live preview of it.
+Phonebench runs Android phones on your Windows PC or Mac so you can test apps without owning a phone. It uses Google's official Android Emulator. Each phone opens in its own window, and the bench shows a small live preview of it.
 The phones copy the screen size and density of real models, but they all run Google's version of Android. A Galaxy on the bench does not have Samsung's One UI.
 
 ## Quick start
@@ -24,7 +24,7 @@ Google services and Play Store is closest to a phone from a shop, but has no roo
 Plain Android is the smallest and has no Google services.
 
 ## Memory and storage
-4 GB of memory suits most phones. Choose 2 GB if your PC has 8 GB of memory or less, or if everything feels slow. Memory and storage are set when you create the phone. To change them, create a new phone.
+4 GB of memory suits most phones. Choose 2 GB if your computer has 8 GB of memory or less, or if everything feels slow. Memory and storage are set when you create the phone. To change them, create a new phone.
 
 ## Downloads and disk space
 Downloads come from Google and are checked before use. Pause download keeps what you have. Create the same phone again and it picks up where it stopped.
@@ -53,7 +53,7 @@ The first build of a project can take several minutes because Gradle downloads w
 
 ## Connect Android Studio with the plugin
 Phonebench has a plugin for Android Studio. In Phonebench, click Add to Android Studio to see where the plugin file is, then:
-1. In Android Studio, open File, Settings, Plugins.
+1. In Android Studio, open Settings, then Plugins. Settings is in the File menu on Windows and in the Android Studio menu on a Mac.
 2. Click the gear at the top, then Install Plugin from Disk.
 3. Choose phonebench-studio.jar, click OK, and restart Android Studio if it asks.
 4. Open your Android project. The Phonebench panel is on the right edge.
@@ -65,7 +65,7 @@ The panel lists your phones, starts and stops them, and shows a live picture of 
 To always use one phone, or to change the module or build variant, open Edit Configurations and choose Phonebench.
 
 ## Phonebench is missing in Android Studio, or it says Add Configuration
-If the panel is missing, check that the plugin is installed and switched on in File, Settings, Plugins, then restart Android Studio.
+If the panel is missing, check that the plugin is installed and switched on in Android Studio's Settings under Plugins, then restart Android Studio.
 If the menu next to Run says Add Configuration, the open project is not an Android project. The Phonebench panel says so and offers a button to open your Android project instead.
 If the panel says Phonebench is out of date, update Phonebench and open it again.
 If you cannot install plugins, click Add to Android Studio, then Add without the plugin. That adds only a Phonebench entry to the run menu.
@@ -87,14 +87,14 @@ A line starting with "e:" is a mistake in the Kotlin code. It names the file and
 ## The app will not install
 If a copy signed with a different key is already on the phone, uninstall that copy on the phone first.
 If a newer version is already installed, uninstall it first.
-If the app only has native code for ARM phones, add x86_64 to abiFilters, or use a phone with Google services and Android 11 or newer.
+If it has no matching native code, add your computer's type to abiFilters: x86_64 for Windows and Intel Macs, arm64-v8a for Macs with an Apple chip. On Windows and Intel Macs, a phone with Google services and Android 11 or newer can often run ARM apps too.
 If the phone's Android version is lower than the app's minSdk, use a phone with a newer version.
 
 ## The app crashes when it opens
 Look at the red lines in the log. Find "Caused by" and the first line that mentions your own package name. That shows the file and line that crashed.
 
 ## A phone is slow or will not start
-If a red bar at the top says hardware acceleration is off, open Windows Features, turn on Windows Hypervisor Platform and restart the PC. Virtualization may also need to be turned on in the BIOS.
+If a red bar at the top says hardware acceleration is off on Windows, open Windows Features, turn on Windows Hypervisor Platform and restart. Virtualization may also need to be turned on in the BIOS. On a Mac it is built in, so update macOS and restart if you see the bar.
 Otherwise try More, Start without saved state. Close other heavy programs, or create a phone with less memory.
 
 ## No Java found
@@ -104,13 +104,18 @@ Builds need Java. Phonebench uses the copy inside Android Studio automatically. 
 Android SDK folder is where the emulator and Android versions are stored. Use the same folder as Android Studio so both share phones and downloads.
 Java for builds is the JDK used by Gradle.
 Cat chooses whether the cat talks, helps quietly or sleeps.
-Add desktop shortcut puts Phonebench on your desktop.
+On Windows, Add desktop shortcut puts Phonebench on your desktop. On a Mac, keep it in Applications and drag it to the Dock.
 
 ## The bench and the cat
 Phones are drawn to scale and the holes in the wall are 1 cm apart. The window shows the time of day. Click the cat for a quick tip about what to do next. The cat sleeps when every phone is off.
 
 ## The AI helper
-Ask the cat opens a chat. It uses Ollama, a free program that runs AI models on your own PC. There is no account and no cost, and your questions and log stay on your PC.
-If Ollama is missing, click Install Ollama and Llama in the chat. Phonebench downloads both from their makers, about 4 GB, and sets them up. Pause keeps what was downloaded. It needs about 9 GB of free disk space.
+Ask the cat opens a chat. It uses Ollama, a free program that runs AI models on your own computer. There is no account and no cost, and your questions and log stay on your computer.
+If Ollama is missing, click Install Ollama and Llama in the chat. Phonebench downloads both from their makers, about 4 GB on Windows or 2.3 GB on a Mac, and sets them up. Pause keeps what was downloaded. It needs about 9 GB of free disk space on Windows or 5 GB on a Mac, and a Mac needs macOS 14 or newer.
 Answers are based on this guide, but the AI is small and can be wrong. Without Ollama, the chat shows the matching part of this guide instead.
 Pick a different model in the menu at the top of the chat. Bigger models answer better but more slowly.
+
+## Phonebench on a Mac
+Download the arm64 file for a Mac with an Apple chip (M1 or newer), or the x64 file for an Intel Mac. Open it and drag Phonebench into Applications.
+The first time, macOS says it cannot check the app. Click Done, open System Settings, Privacy and Security, scroll down and click Open Anyway.
+Macs with an Apple chip run ARM phones, like most real phones, so the list of Android versions differs a little from Windows.

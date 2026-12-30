@@ -82,7 +82,7 @@ function render() {
   const cm = Math.max(2, Math.min(7, Math.floor((h - BENCH - 12) / Math.max(15.5, ...sizes.map((s) => s[1])))));
   if (!devices.length) {
     const b = el('button', { textContent: 'New device', className: 'primary', onclick: openCreate });
-    shelf.replaceChildren(el('div', { className: 'empty' }, el('h2', { textContent: 'The bench is empty' }), el('p', { textContent: 'Pick a phone and an Android version, and it runs here on your PC.' }), b));
+    shelf.replaceChildren(el('div', { className: 'empty' }, el('h2', { textContent: 'The bench is empty' }), el('p', { textContent: 'Pick a phone and an Android version, and it runs here on your computer.' }), b));
   } else {
     const focus = document.activeElement?.dataset?.id;
     const keep = shelf.scrollLeft;
@@ -414,7 +414,7 @@ function showAi() {
   const size = `about ${ai.offer?.gb.toFixed(1)} GB`;
   if (!settingUp) {
     text.textContent = ai.state === 'missing'
-      ? `For AI answers I need Ollama and its Llama model. Both are free, need no account and run on this PC. The download is ${size}. Until then I can look things up in the guide.`
+      ? `For AI answers I need Ollama and its Llama model. Both are free, need no account and run on this computer. The download is ${size}. Until then I can look things up in the guide.`
       : `Ollama is ready but has no AI model yet. Llama is free, ${size} to download.`;
   }
   button.textContent = settingUp ? 'Pause' : ai.state === 'missing' ? 'Install Ollama and Llama' : 'Download Llama';
@@ -542,6 +542,7 @@ $('warn-help').onclick = () => bench.help();
   info = await bench.init();
   selected = info.device || null;
   $('p-short').hidden = !info.shortcut;
+  if (info.mac) document.querySelectorAll('[data-mac]').forEach((n) => { n.textContent = n.dataset.mac; });
   buildPhoneList();
   $('variant').value = info.last.variant || 'debug';
   fillProjects(info.last.dir);

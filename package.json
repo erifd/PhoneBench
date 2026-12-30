@@ -1,14 +1,15 @@
 {
   "name": "phonebench",
   "productName": "Phonebench",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "Android phones on your PC",
+  "description": "Android phones on your computer",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "test": "node --test",
-    "dist": "npx electron-builder@26.18.0 --win"
+    "dist": "npx --yes electron-builder@26.18.0 --win",
+    "dist:mac": "npx --yes electron-builder@26.18.0 --mac"
   },
   "devDependencies": {
     "electron": "45.8.2"
@@ -24,6 +25,7 @@
       "docs/**"
     ],
     "electronLanguages": [
+      "en",
       "en-US"
     ],
     "win": {
@@ -38,6 +40,29 @@
         "from": "studio-plugin/phonebench-studio.jar",
         "to": "studio-plugin/phonebench-studio.jar"
       }
-    ]
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Apps on your Android phones can listen through this Mac's microphone.",
+        "NSCameraUsageDescription": "Apps on your Android phones can use this Mac's camera."
+      }
+    },
+    "dmg": {
+      "artifactName": "Phonebench-mac-${arch}.dmg",
+      "title": "Phonebench"
+    }
   }
 }

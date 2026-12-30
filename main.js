@@ -9,6 +9,7 @@ const project = require('./lib/project');
 const studio = require('./lib/studio');
 const helper = require('./lib/helper');
 const { loadCatalog, licenses } = require('./lib/catalog');
+const { isWin, isMac, isArm } = require('./lib/platform');
 const phones = require('./data/phones.json');
 
 if (!app.requestSingleInstanceLock()) app.exit();
@@ -116,7 +117,7 @@ const api = {
     for (const dir of settings.projects || []) {
       try { known.push(project.inspect(dir)); } catch { /* moved or deleted */ }
     }
-    return { root: root(), java: project.findJava(settings.java), phones, projects: known, last: settings.last || {}, device: settings.device, shortcut: process.platform === 'win32' };
+    return { root: root(), java: project.findJava(settings.java), phones, projects: known, last: settings.last || {}, device: settings.device, shortcut: isWin, mac: isMac };
   },
   async catalog() {
     const c = await getCatalog();
@@ -153,7 +154,7 @@ const api = {
   accel: () => sdk.accelProblem(root()),
   async start({ id, wipe, cold }) {
     const d = avd.find(id);
-    // Virtual devices are often made on one PC setup and moved, or their Android version was removed.
+    // Virtual devices are often made on another computer and moved, or their Android version was removed.
     if (!fs.existsSync(sdk.paths(root()).emulator)) throw new Error('The emulator is not installed yet. Create a device here to download it.');
     if (d.tag) {
       const img = avd.readIni(path.join(d.dir, 'config.ini'))['image.sysdir.1'];
@@ -238,8 +239,9 @@ const api = {
     const dir = filePaths[0];
     if (!dir) return null;
     if (which === 'java') {
-      if (project.findJava(dir) !== dir) throw new Error('That folder has no bin/java in it. Choose the JDK folder itself.');
-      save({ java: dir });
+      const home = project.javaHome(dir);
+      if (!home) throw new Error('That folder has no bin/java in it. Choose the JDK folder itself.');
+      save({ java: home });
     } else if (which === 'sdk') save({ sdk: dir });
     return dir;
   },
@@ -260,10 +262,48 @@ for (const [name, fn] of Object.entries(api)) {
   });
 }
 
+/** For the GitHub builds: open, check that everything loaded, save a picture and close. */
+function selfCheck(picture) {
+  const fail = (why) => { console.error(`Self-check failed: ${why}`); app.exit(1); };
+  setTimeout(() => fail('timed out'), 90000);
+  win.webContents.on('console-message', (e) => { if (e.level === 'error') fail(e.message); });
+  win.webContents.on('render-process-gone', (_, d) => fail(d.reason));
+  win.webContents.once('did-finish-load', async () => {
+    try {
+      const got = await win.webContents.executeJavaScript("(async () => { await document.fonts.ready; const i = await bench.init(); const c = await bench.catalog(); await bench.devices(); return { sdk: i.root, java: i.java, live: c.live, versions: c.images.length, kind: c.images[0].path.split(';').pop() }; })()");
+      if (!got.versions) throw new Error('no Android versions');
+      if (!fs.existsSync(pluginFile())) throw new Error('the Android Studio plugin is missing');
+      await new Promise((ok) => setTimeout(ok, 4000));
+      fs.writeFileSync(picture, (await win.webContents.capturePage()).toPNG());
+      console.log(`Self-check passed on ${process.platform} ${process.arch}: ${JSON.stringify(got)}`);
+      app.exit(0);
+    } catch (e) { fail(e.message); }
+  });
+}
+
+/**
+ * macOS runs an app opened straight from the download at a temporary address, so Android
+ * Studio couldn't find it again. Living in Applications fixes that. True if the app moved.
+ */
+function offerMove() {
+  if (isArm && process.arch !== 'arm64') {
+    dialog.showMessageBoxSync({ type: 'warning', message: 'This is the Intel version', detail: 'Your Mac has an Apple chip. Phonebench works, but the arm64 download is faster.', buttons: ['OK'] });
+  }
+  if (app.isInApplicationsFolder()) return false;
+  const yes = dialog.showMessageBoxSync({ type: 'question', message: 'Move Phonebench to Applications?', detail: 'Android Studio can only open it from there.', buttons: ['Move', 'Not now'], defaultId: 0, cancelId: 1 });
+  if (yes !== 0) return false;
+  try { return app.moveToApplicationsFolder(); } catch (e) {
+    dialog.showErrorBox('Phonebench could not be moved', `Drag it to Applications yourself. ${e.message}`);
+    return false;
+  }
+}
+
 app.on('second-instance', () => { if (win) { win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   try { settings = JSON.parse(fs.readFileSync(settingsFile(), 'utf8')); } catch { settings = {}; }
-  Menu.setApplicationMenu(null);
+  // Mac apps need a menu for Cmd+Q, Cmd+C and Cmd+V to work. Windows doesn't.
+  Menu.setApplicationMenu(isMac ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
+  if (isMac && app.isPackaged && !process.env.PHONEBENCH_CI && offerMove()) return;
   win = new BrowserWindow({
     width: 1240, height: 820, minWidth: 1040, minHeight: 620, title: 'Phonebench', backgroundColor: '#28605a',
     icon: path.join(__dirname, 'ui', 'icon.png'),
@@ -273,6 +313,7 @@ app.whenReady().then(() => {
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   studio.serve(command(), forStudio).catch((e) => log(`Android Studio can't connect: ${e.message}`, 'error'));
   win.loadFile(path.join(__dirname, 'ui', 'index.html'));
+  if (process.env.PHONEBENCH_CI) selfCheck(process.env.PHONEBENCH_CI);
 });
 app.on('window-all-closed', () => app.quit());
 // Running phones stay open on purpose, so Android Studio can keep using them.

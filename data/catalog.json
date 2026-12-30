@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-27",
+ "asOf": "2026-12-29",
  "names": {
   "24": "7.0",
   "25": "7.1",
@@ -20,16 +20,54 @@
   "emulator": {
    "version": "37.3.10",
    "license": "android-sdk-license",
-   "url": "https://dl.google.com/android/repository/emulator-windows_x64-16970787.zip",
-   "size": 456613348,
-   "sha1": "7599293267e61ce67423f87848ff8219da09258b"
+   "archives": {
+    "linux-x64": {
+     "url": "https://dl.google.com/android/repository/emulator-linux_x64-16970787.zip",
+     "size": 350068887,
+     "sha1": "5f7314368fc6c05c937f6991bb4106214dc389e7"
+    },
+    "macosx-x64": {
+     "url": "https://dl.google.com/android/repository/emulator-darwin_x64-16970787.zip",
+     "size": 487638528,
+     "sha1": "8845fc2dd60325425e3013dd0ed2c50e0beb68c0"
+    },
+    "macosx-aarch64": {
+     "url": "https://dl.google.com/android/repository/emulator-darwin_aarch64-16970787.zip",
+     "size": 420629851,
+     "sha1": "3ec739595d44092e835f006d806dd380bc8d6dd7"
+    },
+    "windows-x64": {
+     "url": "https://dl.google.com/android/repository/emulator-windows_x64-16970787.zip",
+     "size": 456613348,
+     "sha1": "7599293267e61ce67423f87848ff8219da09258b"
+    }
+   }
   },
   "platform-tools": {
    "version": "37.0.3",
    "license": "android-sdk-license",
-   "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip",
-   "size": 8188601,
-   "sha1": "7fea85bc18d0480bc81d3603952d666f49496e5a"
+   "archives": {
+    "linux-x64": {
+     "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-linux.zip",
+     "size": 9571024,
+     "sha1": "e1579b288a7ae4e9bc28dedec6a154d78b3c04ed"
+    },
+    "macosx-x64": {
+     "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-darwin.zip",
+     "size": 16597626,
+     "sha1": "d48920e2650321710b4d15d3acd9e277d59cd55b"
+    },
+    "macosx-aarch64": {
+     "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-darwin.zip",
+     "size": 16597626,
+     "sha1": "d48920e2650321710b4d15d3acd9e277d59cd55b"
+    },
+    "windows-x64": {
+     "url": "https://dl.google.com/android/repository/platform-tools_r37.0.3-win.zip",
+     "size": 8188601,
+     "sha1": "7fea85bc18d0480bc81d3603952d666f49496e5a"
+    }
+   }
   }
  },
  "images": [
@@ -43,6 +81,15 @@
    "sha1": "f6559e1949a5879f31a9662f4f0e50ad60181684"
   },
   {
+   "path": "system-images;android-24;default;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-license",
+   "minEmulator": "",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-24_r09.zip",
+   "size": 305854153,
+   "sha1": "e88ebdf4533efa0370603ee4ab0e7834e0cc364f"
+  },
+  {
    "path": "system-images;android-24;google_apis;x86_64",
    "revision": "27",
    "license": "android-sdk-license",
@@ -50,6 +97,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-24_r27.zip",
    "size": 1119800108,
    "sha1": "46d09c0723b77ddba00f2281099a2c44a88ac971"
+  },
+  {
+   "path": "system-images;android-24;google_apis;arm64-v8a",
+   "revision": "27",
+   "license": "android-sdk-license",
+   "minEmulator": "",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-24_r29.zip",
+   "size": 709604485,
+   "sha1": "d264adca13330b5e50665ab44726e4fecc1ddd1f"
   },
   {
    "path": "system-images;android-25;default;x86_64",
@@ -61,6 +117,15 @@
    "sha1": "7093d7b39216020226ff430a3b7b81c94d31ad37"
   },
   {
+   "path": "system-images;android-25;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-25_r02.zip",
+   "size": 308416103,
+   "sha1": "b39d359623323a1b4906c071dec396040016ea73"
+  },
+  {
    "path": "system-images;android-25;google_apis;x86_64",
    "revision": "18",
    "license": "android-sdk-license",
@@ -68,6 +133,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-25_r18.zip",
    "size": 1298264628,
    "sha1": "0da7b5bca8ff5deff45b942f61f081e038271ba6"
+  },
+  {
+   "path": "system-images;android-25;google_apis;arm64-v8a",
+   "revision": "20",
+   "license": "android-sdk-license",
+   "minEmulator": "",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-25_r20.zip",
+   "size": 740445031,
+   "sha1": "23162a2123e9e5cd5a7e930f8ca867676e83c0df"
   },
   {
    "path": "system-images;android-26;default;x86_64",
@@ -79,6 +153,15 @@
    "sha1": "432f149c048bffce7f9de526ec65b336daf7a0a3"
   },
   {
+   "path": "system-images;android-26;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "31.1.1",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-26_r02.zip",
+   "size": 330014927,
+   "sha1": "12353141d08dd302fbebc03872f0e1ca7357c55f"
+  },
+  {
    "path": "system-images;android-26;google_apis;x86_64",
    "revision": "16",
    "license": "android-sdk-license",
@@ -86,6 +169,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-26_r16.zip",
    "size": 980740438,
    "sha1": "0eb13cc91cf164b617eaf85e4030289cb18189de"
+  },
+  {
+   "path": "system-images;android-26;google_apis;arm64-v8a",
+   "revision": "3",
+   "license": "android-sdk-license",
+   "minEmulator": "31.1.1",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-26_r03.zip",
+   "size": 733331565,
+   "sha1": "7a9764f1856119c4ceb311f6c76ff975a4c1e65d"
   },
   {
    "path": "system-images;android-27;default;x86_64",
@@ -97,6 +189,24 @@
    "sha1": "2878261011a59ca3de29dc5b457a495fdb268d60"
   },
   {
+   "path": "system-images;android-27;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "31.1.1",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-27_r02.zip",
+   "size": 332173536,
+   "sha1": "e014473ac510cc9d8e9b412826332923277fa827"
+  },
+  {
+   "path": "system-images;android-27;google_apis;arm64-v8a",
+   "revision": "3",
+   "license": "android-sdk-license",
+   "minEmulator": "31.1.1",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-27_r03.zip",
+   "size": 730732271,
+   "sha1": "54dd140e1dd2db0fb7879beecf1068bf476ad171"
+  },
+  {
    "path": "system-images;android-28;default;x86_64",
    "revision": "4",
    "license": "android-sdk-preview-license",
@@ -104,6 +214,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-28_r04.zip",
    "size": 564792723,
    "sha1": "d47a85c8f4e9fd57df97814ad8884eeb0f3a0ef0"
+  },
+  {
+   "path": "system-images;android-28;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "31.1.1",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-28_r02.zip",
+   "size": 426760297,
+   "sha1": "e209114dd0dfc2f4e0d328f5fd7367fec39ee1bd"
   },
   {
    "path": "system-images;android-28;google_apis;x86_64",
@@ -115,6 +234,15 @@
    "sha1": "1d93bd994e29c4e9bbe71fd9c278addc5418cbee"
   },
   {
+   "path": "system-images;android-28;google_apis;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "31.1.1",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-28_r02.zip",
+   "size": 857120029,
+   "sha1": "28f59164bdb4cb18f1a1060f1880450e06cf4d10"
+  },
+  {
    "path": "system-images;android-28;google_apis_playstore;x86_64",
    "revision": "8",
    "license": "android-sdk-license",
@@ -124,13 +252,48 @@
    "sha1": "a767da996fdea7a1f5632a9206fa5c009d6e580c"
   },
   {
+   "path": "system-images;android-28;google_apis_playstore;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "31.1.1",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-28_r02.zip",
+   "size": 836861962,
+   "sha1": "205a4720befd41be99fcdfb2550fa1680e9a2e18"
+  },
+  {
    "path": "system-images;android-29;default;x86_64",
    "revision": "8",
    "license": "android-sdk-license",
    "minEmulator": "28.1.9",
    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-29_r08-windows.zip",
    "size": 689676765,
-   "sha1": "e4b798d6fcddff90d528d74ef22ce3dd4a2ca798"
+   "sha1": "e4b798d6fcddff90d528d74ef22ce3dd4a2ca798",
+   "hosts": {
+    "windows": {
+     "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-29_r08-windows.zip",
+     "size": 689676765,
+     "sha1": "e4b798d6fcddff90d528d74ef22ce3dd4a2ca798"
+    },
+    "macosx": {
+     "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-29_r08-darwin.zip",
+     "size": 689676765,
+     "sha1": "e4b798d6fcddff90d528d74ef22ce3dd4a2ca798"
+    },
+    "linux": {
+     "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-29_r08-linux.zip",
+     "size": 689676765,
+     "sha1": "e4b798d6fcddff90d528d74ef22ce3dd4a2ca798"
+    }
+   }
+  },
+  {
+   "path": "system-images;android-29;default;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-license",
+   "minEmulator": "",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-29_r08.zip",
+   "size": 498049256,
+   "sha1": "fa0d67d7430fcc84b2fe2508ea81e92ac644e264"
   },
   {
    "path": "system-images;android-29;google_apis;x86_64",
@@ -142,13 +305,43 @@
    "sha1": "50c2953ab13f312ed797a961577ee74a911d087d"
   },
   {
+   "path": "system-images;android-29;google_apis;arm64-v8a",
+   "revision": "13",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.8.2",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-29_r13.zip",
+   "size": 1170273162,
+   "sha1": "f96b1ee677f1bd2ddcff0b93485e9c65db2e6160"
+  },
+  {
    "path": "system-images;android-29;google_apis_playstore;x86_64",
    "revision": "9",
    "license": "android-sdk-license",
    "minEmulator": "30.8.2",
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-29_r09.zip",
    "size": 1328071660,
-   "sha1": "96569c901288b5c29f3699c481ac491eadf368d1"
+   "sha1": "96569c901288b5c29f3699c481ac491eadf368d1",
+   "hosts": {
+    "macosx": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-29_r08-darwin.zip",
+     "size": 1322004798,
+     "sha1": "94835980b4a6eaeeb41936d7fb1381698e48433a"
+    },
+    "linux": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-29_r08-linux.zip",
+     "size": 1322004798,
+     "sha1": "94835980b4a6eaeeb41936d7fb1381698e48433a"
+    }
+   }
+  },
+  {
+   "path": "system-images;android-29;google_apis_playstore;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.8.2",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-29_r09.zip",
+   "size": 1167440660,
+   "sha1": "4827a12df810087c899f522abe227f250a101548"
   },
   {
    "path": "system-images;android-30;default;x86_64",
@@ -160,6 +353,15 @@
    "sha1": "5e4de3946d46f88856c35efcc4d797b381456347"
   },
   {
+   "path": "system-images;android-30;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-30_r02.zip",
+   "size": 548363615,
+   "sha1": "e96298145a5e0bfd6da4816f51b06c520d8dba72"
+  },
+  {
    "path": "system-images;android-30;google_apis;x86_64",
    "revision": "16",
    "license": "android-sdk-license",
@@ -169,13 +371,60 @@
    "sha1": "6ae21030eaadc041078444d3798e4b399f3e787d"
   },
   {
+   "path": "system-images;android-30;google_apis;arm64-v8a",
+   "revision": "16",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.8.0",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-30_r16.zip",
+   "size": 1244324730,
+   "sha1": "0e66987d6b4db2e278af83d453ce5d74a7e6ced3"
+  },
+  {
    "path": "system-images;android-30;google_apis_playstore;x86_64",
    "revision": "10",
    "license": "android-sdk-arm-dbt-license",
    "minEmulator": "30.0.4",
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-30_r10-windows.zip",
    "size": 1404405641,
-   "sha1": "ead1babced6bdfaa8e641faeb6ed115ca603c4a9"
+   "sha1": "ead1babced6bdfaa8e641faeb6ed115ca603c4a9",
+   "hosts": {
+    "windows": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-30_r10-windows.zip",
+     "size": 1404405641,
+     "sha1": "ead1babced6bdfaa8e641faeb6ed115ca603c4a9"
+    },
+    "macosx": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-30_r10-darwin.zip",
+     "size": 1404405641,
+     "sha1": "ead1babced6bdfaa8e641faeb6ed115ca603c4a9"
+    },
+    "linux": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-30_r10-linux.zip",
+     "size": 1404405641,
+     "sha1": "ead1babced6bdfaa8e641faeb6ed115ca603c4a9"
+    }
+   }
+  },
+  {
+   "path": "system-images;android-30;google_apis_playstore;arm64-v8a",
+   "revision": "10",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.8.0",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-30_r10-darwin.zip",
+   "size": 1308440072,
+   "sha1": "7208c0b72b51adb561595e62891763d7322964a0",
+   "hosts": {
+    "macosx": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-30_r10-darwin.zip",
+     "size": 1308440072,
+     "sha1": "7208c0b72b51adb561595e62891763d7322964a0"
+    },
+    "linux": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-30_r10-linux.zip",
+     "size": 1308440072,
+     "sha1": "7208c0b72b51adb561595e62891763d7322964a0"
+    }
+   }
   },
   {
    "path": "system-images;android-31;default;x86_64",
@@ -187,13 +436,31 @@
    "sha1": "58bff3cb182c79bbfe3980fe77b87b51b9f7ad71"
   },
   {
+   "path": "system-images;android-31;default;arm64-v8a",
+   "revision": "4",
+   "license": "android-sdk-license",
+   "minEmulator": "31.2.7",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-31_r03.zip",
+   "size": 635481190,
+   "sha1": "1052df2d0afc8fe57138db19d5ebd82d10c607da"
+  },
+  {
    "path": "system-images;android-31;google_apis;x86_64",
    "revision": "14",
-   "license": "android-sdk-preview-license",
+   "license": "android-sdk-license",
    "minEmulator": "31.2.7",
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-31_r14.zip",
    "size": 1470822277,
    "sha1": "9aedd3e85cad7a479146f6858f4a94840c2a3f29"
+  },
+  {
+   "path": "system-images;android-31;google_apis;arm64-v8a",
+   "revision": "11",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "31.2.7",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-31_r11.zip",
+   "size": 1415899687,
+   "sha1": "21bcb00f4ac3dc91c4040da7980b8c5f3c681781"
   },
   {
    "path": "system-images;android-31;google_apis_playstore;x86_64",
@@ -205,6 +472,27 @@
    "sha1": "a80de967f445b3cf71803425f4e4b21b36e11d66"
   },
   {
+   "path": "system-images;android-31;google_apis_playstore;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "31.2.7",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-31_r09-darwin.zip",
+   "size": 1468377491,
+   "sha1": "8a1fa9a050a3894fb65c785d6b536e182be30e7f",
+   "hosts": {
+    "macosx": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-31_r09-darwin.zip",
+     "size": 1468377491,
+     "sha1": "8a1fa9a050a3894fb65c785d6b536e182be30e7f"
+    },
+    "linux": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-31_r09-linux.zip",
+     "size": 1468377491,
+     "sha1": "8a1fa9a050a3894fb65c785d6b536e182be30e7f"
+    }
+   }
+  },
+  {
    "path": "system-images;android-32;default;x86_64",
    "revision": "2",
    "license": "android-sdk-license",
@@ -214,22 +502,78 @@
    "sha1": "238452e27d6854d153b6ed119fa783189598eac4"
   },
   {
+   "path": "system-images;android-32;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "29.1.11",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-32_r02.zip",
+   "size": 643262633,
+   "sha1": "c57d92a4131590b2a3b62f2a728766aa6bbec57f"
+  },
+  {
    "path": "system-images;android-32;google_apis;x86_64",
    "revision": "8",
-   "license": "android-sdk-preview-license",
+   "license": "android-sdk-license",
    "minEmulator": "30.7.3",
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-32_r08.zip",
    "size": 1538792859,
    "sha1": "1b52794699c6889a2fd155bf235b67a592eb8f1d"
   },
   {
+   "path": "system-images;android-32;google_apis;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.7.3",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-32_r08.zip",
+   "size": 1569899980,
+   "sha1": "7940d3d7357e35b6f720c2bba1159d185bdb2fd5"
+  },
+  {
    "path": "system-images;android-32;google_apis_playstore;x86_64",
    "revision": "4",
-   "license": "android-sdk-preview-license",
+   "license": "android-sdk-license",
    "minEmulator": "30.7.3",
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-32_r04-windows.zip",
    "size": 1503885352,
-   "sha1": "33fd570f0c5f14fe82b6507eab87017715368df7"
+   "sha1": "33fd570f0c5f14fe82b6507eab87017715368df7",
+   "hosts": {
+    "windows": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-32_r04-windows.zip",
+     "size": 1503885352,
+     "sha1": "33fd570f0c5f14fe82b6507eab87017715368df7"
+    },
+    "macosx": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-32_r04-darwin.zip",
+     "size": 1503885352,
+     "sha1": "33fd570f0c5f14fe82b6507eab87017715368df7"
+    },
+    "linux": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-32_r04-linux.zip",
+     "size": 1503885352,
+     "sha1": "33fd570f0c5f14fe82b6507eab87017715368df7"
+    }
+   }
+  },
+  {
+   "path": "system-images;android-32;google_apis_playstore;arm64-v8a",
+   "revision": "4",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.7.3",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-32_r04-darwin.zip",
+   "size": 1528883651,
+   "sha1": "0a2cda9c5ee861f924170f07f272652732372f73",
+   "hosts": {
+    "macosx": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-32_r04-darwin.zip",
+     "size": 1528883651,
+     "sha1": "0a2cda9c5ee861f924170f07f272652732372f73"
+    },
+    "linux": {
+     "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-32_r04-linux.zip",
+     "size": 1528883651,
+     "sha1": "0a2cda9c5ee861f924170f07f272652732372f73"
+    }
+   }
   },
   {
    "path": "system-images;android-33;default;x86_64",
@@ -241,6 +585,15 @@
    "sha1": "d4698590184a21fe1e8754284130ad3006b5fc79"
   },
   {
+   "path": "system-images;android-33;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "29.1.11",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-33_r02.zip",
+   "size": 672331372,
+   "sha1": "69883e92b77f8705af135ee86e1d87589f8f113e"
+  },
+  {
    "path": "system-images;android-33;google_apis;x86_64",
    "revision": "17",
    "license": "android-sdk-license",
@@ -248,6 +601,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-33_r17.zip",
    "size": 1707857511,
    "sha1": "2b96f5bd5c79bfe1cc645e70b3e630b5755d9711"
+  },
+  {
+   "path": "system-images;android-33;google_apis;arm64-v8a",
+   "revision": "17",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.7.3",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-33_r17.zip",
+   "size": 1761582980,
+   "sha1": "47516ccb88230c42965940a929f51053562ee351"
   },
   {
    "path": "system-images;android-33;google_apis_playstore;x86_64",
@@ -259,6 +621,15 @@
    "sha1": "2ce85ed6dcabd321442059c1267cc5376e22e046"
   },
   {
+   "path": "system-images;android-33;google_apis_playstore;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "30.7.3",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-33_r09.zip",
+   "size": 1713468508,
+   "sha1": "97b81c9eb787667e53d5ae9de428284e4f230259"
+  },
+  {
    "path": "system-images;android-34;default;x86_64",
    "revision": "4",
    "license": "android-sdk-license",
@@ -266,6 +637,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-34_r04.zip",
    "size": 720747116,
    "sha1": "5f6a249f9bc3b1b4c459b13ce2eb646c9680bed1"
+  },
+  {
+   "path": "system-images;android-34;default;arm64-v8a",
+   "revision": "4",
+   "license": "android-sdk-license",
+   "minEmulator": "29.1.11",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-34_r04.zip",
+   "size": 705115396,
+   "sha1": "d9f2011131919abe952814e041f16f317242c3fa"
   },
   {
    "path": "system-images;android-34;google_apis;x86_64",
@@ -277,6 +657,15 @@
    "sha1": "e0f6c9a0691aa27bd597d0deb1bcfdc943ac8ca7"
   },
   {
+   "path": "system-images;android-34;google_apis;arm64-v8a",
+   "revision": "14",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "34.2.16",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-34_r14.zip",
+   "size": 1610393229,
+   "sha1": "2fe8b46d419a3400e30f31b0152b241b50c8b99f"
+  },
+  {
    "path": "system-images;android-34;google_apis_playstore;x86_64",
    "revision": "14",
    "license": "android-sdk-license",
@@ -284,6 +673,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-34_r14.zip",
    "size": 1510752654,
    "sha1": "01d32617fd1937e540faf8731d70cf50e35af854"
+  },
+  {
+   "path": "system-images;android-34;google_apis_playstore;arm64-v8a",
+   "revision": "14",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "34.2.16",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-34_r14.zip",
+   "size": 1548905381,
+   "sha1": "c307c3301dc52635ebc78b943c39b3c377856ebc"
   },
   {
    "path": "system-images;android-35;default;x86_64",
@@ -295,6 +693,15 @@
    "sha1": "2d857d170c0d1b827149565da34b3383e5306f7f"
   },
   {
+   "path": "system-images;android-35;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "29.1.11",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-35_r02.zip",
+   "size": 769099654,
+   "sha1": "2026a06409db630b56711afdbffb457c1dbaed49"
+  },
+  {
    "path": "system-images;android-35;google_apis;x86_64",
    "revision": "9",
    "license": "android-sdk-license",
@@ -302,6 +709,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-35_r09.zip",
    "size": 1738815903,
    "sha1": "0103e6dab21290c4b9d16550a3ce99476f884eef"
+  },
+  {
+   "path": "system-images;android-35;google_apis;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "33.1.24",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-35_r09.zip",
+   "size": 1778933980,
+   "sha1": "16f5bceca236b2737008977c4aaf826e46a8de7d"
   },
   {
    "path": "system-images;android-35;google_apis_playstore;x86_64",
@@ -313,6 +729,15 @@
    "sha1": "2f0054868e6aab3c098acd3decba17a82aed4176"
   },
   {
+   "path": "system-images;android-35;google_apis_playstore;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "33.1.24",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-35_r09.zip",
+   "size": 1789211399,
+   "sha1": "b01416bc0bca12a85295dad179f9b8a1cae3d1e6"
+  },
+  {
    "path": "system-images;android-35;google_apis_playstore_ps16k;x86_64",
    "revision": "5",
    "license": "android-sdk-license",
@@ -320,6 +745,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-playstore-ps16k-35_r05.zip",
    "size": 1510397655,
    "sha1": "921af95f9566e79cd2e2c9d08fd253c58d18595e"
+  },
+  {
+   "path": "system-images;android-35;google_apis_playstore_ps16k;arm64-v8a",
+   "revision": "5",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "33.1.24",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-playstore-ps16k-35_r05.zip",
+   "size": 1590150760,
+   "sha1": "106d90f480a5e9619062944271b94eaf5b22ffb6"
   },
   {
    "path": "system-images;android-35;google_apis_ps16k;x86_64",
@@ -331,6 +765,15 @@
    "sha1": "d709cf26b375abecfbbf5803afd20749ddfa2865"
   },
   {
+   "path": "system-images;android-35;google_apis_ps16k;arm64-v8a",
+   "revision": "5",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "33.1.24",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-ps16k-35_r05.zip",
+   "size": 1778788352,
+   "sha1": "9d834fe640beff22d25025a8028b98ab4366be4d"
+  },
+  {
    "path": "system-images;android-36;default;x86_64",
    "revision": "2",
    "license": "android-sdk-license",
@@ -338,6 +781,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-36_r02.zip",
    "size": 844217077,
    "sha1": "829c076e8ff448a336097ae25a355b495ba36e2c"
+  },
+  {
+   "path": "system-images;android-36;default;arm64-v8a",
+   "revision": "2",
+   "license": "android-sdk-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-36_r02.zip",
+   "size": 810736863,
+   "sha1": "62ad6714df790f89c8a8ad32552ffe20bb16fe87"
   },
   {
    "path": "system-images;android-36;google_apis;x86_64",
@@ -349,6 +801,15 @@
    "sha1": "c6bf44bdcd885bb902b4ba752d111a073ad7a817"
   },
   {
+   "path": "system-images;android-36;google_apis;arm64-v8a",
+   "revision": "7",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-36_r07.zip",
+   "size": 1872691175,
+   "sha1": "5a99183b6d924da606260e45fd41a3eb8eca6eb7"
+  },
+  {
    "path": "system-images;android-36;google_apis_playstore;x86_64",
    "revision": "7",
    "license": "android-sdk-license",
@@ -356,6 +817,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-36_r07.zip",
    "size": 1924689206,
    "sha1": "16fa3c441d29fde6c9eea2f766eecf77032d68b4"
+  },
+  {
+   "path": "system-images;android-36;google_apis_playstore;arm64-v8a",
+   "revision": "7",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-36_r07.zip",
+   "size": 1886527965,
+   "sha1": "5b91ef80a5eb60d7b7167528db259c2a12d20e9c"
   },
   {
    "path": "system-images;android-36;google_apis_playstore_ps16k;x86_64",
@@ -367,6 +837,15 @@
    "sha1": "3814a7b029c3b8aa0a9c8f110459f412a20882e7"
   },
   {
+   "path": "system-images;android-36;google_apis_playstore_ps16k;arm64-v8a",
+   "revision": "7",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-playstore-ps16k-36_r07.zip",
+   "size": 1953548168,
+   "sha1": "ddc41c615cf57cb91c9646d208e29234d92f881c"
+  },
+  {
    "path": "system-images;android-36;google_apis_ps16k;x86_64",
    "revision": "7",
    "license": "android-sdk-license",
@@ -374,6 +853,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-ps16k-36_r07.zip",
    "size": 1849428145,
    "sha1": "dd783282e84bf475a02eba6777c79fc5695e1583"
+  },
+  {
+   "path": "system-images;android-36;google_apis_ps16k;arm64-v8a",
+   "revision": "7",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-ps16k-36_r07.zip",
+   "size": 1875087037,
+   "sha1": "dda632745023567113d9954101709c6526a3c250"
   },
   {
    "path": "system-images;android-36.1;google_apis;x86_64",
@@ -385,6 +873,15 @@
    "sha1": "15261872d5f0ae4b5728faefd0380d51b61a5b23"
   },
   {
+   "path": "system-images;android-36.1;google_apis;arm64-v8a",
+   "revision": "4",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-36.1_r04.zip",
+   "size": 1933985844,
+   "sha1": "da1c7ab56c651637cef86736d2ef59ef2bf52549"
+  },
+  {
    "path": "system-images;android-36.1;google_apis_playstore;x86_64",
    "revision": "4",
    "license": "android-sdk-license",
@@ -392,6 +889,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-36.1_r04.zip",
    "size": 2001299692,
    "sha1": "ab58abb8dbbc8a00c9437c30c210e8b6a5286795"
+  },
+  {
+   "path": "system-images;android-36.1;google_apis_playstore;arm64-v8a",
+   "revision": "4",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-36.1_r04.zip",
+   "size": 1958370801,
+   "sha1": "193d86bad80d9ff79fe4272304f3193e7c097e1e"
   },
   {
    "path": "system-images;android-36.1;google_apis_playstore_ps16k;x86_64",
@@ -403,6 +909,15 @@
    "sha1": "3bf3e0826ff7bf1825fc68bdad40ffa29e714920"
   },
   {
+   "path": "system-images;android-36.1;google_apis_playstore_ps16k;arm64-v8a",
+   "revision": "4",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-playstore-ps16k-36.1_r04.zip",
+   "size": 2014291833,
+   "sha1": "4fd077b3c01003442ec2024558d7d5ae204f0fc3"
+  },
+  {
    "path": "system-images;android-36.1;google_apis_ps16k;x86_64",
    "revision": "4",
    "license": "android-sdk-license",
@@ -410,6 +925,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-ps16k-36.1_r04.zip",
    "size": 1913923004,
    "sha1": "d812164d3704c2d5846d34e0a4d2c61cb1224a02"
+  },
+  {
+   "path": "system-images;android-36.1;google_apis_ps16k;arm64-v8a",
+   "revision": "4",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "35.4.9",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-ps16k-36.1_r04.zip",
+   "size": 1936180596,
+   "sha1": "a48079a4c1c7781d157ff9ff1c0fc9d5ab3ffc58"
   },
   {
    "path": "system-images;android-37.0;default;x86_64",
@@ -421,6 +945,15 @@
    "sha1": "8842a57a6b146423debb46c1496a9c0986aa1b9e"
   },
   {
+   "path": "system-images;android-37.0;default;arm64-v8a",
+   "revision": "6",
+   "license": "android-sdk-license",
+   "minEmulator": "37.2.11",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-37.0_r06.zip",
+   "size": 865756849,
+   "sha1": "f94cb780748169b5944b7c2e5c0693e5077ec8c4"
+  },
+  {
    "path": "system-images;android-37.0;google_apis;x86_64",
    "revision": "8",
    "license": "android-sdk-license",
@@ -428,6 +961,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-37.0_r08.zip",
    "size": 2143899425,
    "sha1": "a266cfbcf4d6c769b166c0af4d68eff0e4f4a5e3"
+  },
+  {
+   "path": "system-images;android-37.0;google_apis;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "37.2.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-37.0_r08.zip",
+   "size": 2104098168,
+   "sha1": "7a8bfff584798fe87caa4d4883f6ade4658a185b"
   },
   {
    "path": "system-images;android-37.0;google_apis_playstore;x86_64",
@@ -439,6 +981,15 @@
    "sha1": "7ba53fe131fad2cfc3de2b88e32fde5c529fc9c7"
   },
   {
+   "path": "system-images;android-37.0;google_apis_playstore;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "37.2.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-37.0_r08.zip",
+   "size": 2166618231,
+   "sha1": "ac251e27178d78cffb0b7ee577d79643491a89a6"
+  },
+  {
    "path": "system-images;android-37.0;google_apis_playstore_ps16k;x86_64",
    "revision": "8",
    "license": "android-sdk-license",
@@ -446,6 +997,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-playstore-ps16k-37.0_r08.zip",
    "size": 2217428432,
    "sha1": "c4045d6728f08a6e9593e7b281f11494efde3cb3"
+  },
+  {
+   "path": "system-images;android-37.0;google_apis_playstore_ps16k;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "37.2.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-playstore-ps16k-37.0_r08.zip",
+   "size": 2215914441,
+   "sha1": "fd7cc5f4a3b1921038fb2149120369387db6d33d"
   },
   {
    "path": "system-images;android-37.0;google_apis_ps16k;x86_64",
@@ -457,6 +1017,15 @@
    "sha1": "3e04f6c168a573640e63fdd8afd71a3c4d947f64"
   },
   {
+   "path": "system-images;android-37.0;google_apis_ps16k;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "37.2.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-ps16k-37.0_r08.zip",
+   "size": 2101801346,
+   "sha1": "6ce19849a4b3cf29b356073cee35a5b7c4bde999"
+  },
+  {
    "path": "system-images;android-37.1;google_apis_playstore_ps16k;x86_64",
    "revision": "9",
    "license": "android-sdk-license",
@@ -464,6 +1033,15 @@
    "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-playstore-ps16k-37.1_r09.zip",
    "size": 2199005985,
    "sha1": "d1e31a6c6bf800479f4a552c941eb0169c3eced3"
+  },
+  {
+   "path": "system-images;android-37.1;google_apis_playstore_ps16k;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-playstore-ps16k-37.1_r09.zip",
+   "size": 2127264536,
+   "sha1": "26be7d5274e6f5455b0028cdaa98b950d19c3077"
   },
   {
    "path": "system-images;android-37.1;google_apis_ps16k;x86_64",
@@ -475,22 +1053,103 @@
    "sha1": "35c0da1cd298f3426a5b48233f59515097446a28"
   },
   {
-   "path": "system-images;android-37.2;google_apis_playstore_ps16k;x86_64",
-   "revision": "7",
+   "path": "system-images;android-37.1;google_apis_ps16k;arm64-v8a",
+   "revision": "9",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-ps16k-37.1_r09.zip",
+   "size": 2098641986,
+   "sha1": "244d8b70618d9a56ac8e8f4f5f65a9f72e2b15a5"
+  },
+  {
+   "path": "system-images;android-37.2;default;x86_64",
+   "revision": "8",
    "license": "android-sdk-license",
    "minEmulator": "36.5.11",
-   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-playstore-ps16k-37.2_r07.zip",
-   "size": 2453971990,
-   "sha1": "5defe7eeaf0d73c245d76888b298322e90a882b9"
+   "url": "https://dl.google.com/android/repository/sys-img/android/x86_64-37.2_r08.zip",
+   "size": 1122332599,
+   "sha1": "68d95745ade605eebc270bf36df8cfc8a1219349"
+  },
+  {
+   "path": "system-images;android-37.2;default;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/android/arm64-v8a-37.2_r08.zip",
+   "size": 1079101570,
+   "sha1": "77e34139ed10c0ba5e562a71785e1f4b3fecdcac"
+  },
+  {
+   "path": "system-images;android-37.2;google_apis;x86_64",
+   "revision": "8",
+   "license": "android-sdk-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-37.2_r08.zip",
+   "size": 2509408975,
+   "sha1": "3bb0633af633263a067acfcb31ddc957bdea7656"
+  },
+  {
+   "path": "system-images;android-37.2;google_apis;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-37.2_r08.zip",
+   "size": 2365014591,
+   "sha1": "ae2c9e84077e69fadb38c65b84fa329b9e830807"
+  },
+  {
+   "path": "system-images;android-37.2;google_apis_playstore;x86_64",
+   "revision": "8",
+   "license": "android-sdk-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-37.2_r08.zip",
+   "size": 2466342817,
+   "sha1": "cef8bd66cee11ce3e219d7585225fb719935d340"
+  },
+  {
+   "path": "system-images;android-37.2;google_apis_playstore;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-37.2_r08.zip",
+   "size": 2326003186,
+   "sha1": "b8a193f175c25f0bd2041380a23999ca66c182b5"
+  },
+  {
+   "path": "system-images;android-37.2;google_apis_playstore_ps16k;x86_64",
+   "revision": "8",
+   "license": "android-sdk-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/x86_64-playstore-ps16k-37.2_r08.zip",
+   "size": 2463845312,
+   "sha1": "b075f7db33fcb8ac0ae422e3296e5776700b09df"
+  },
+  {
+   "path": "system-images;android-37.2;google_apis_playstore_ps16k;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis_playstore/arm64-v8a-playstore-ps16k-37.2_r08.zip",
+   "size": 2394714938,
+   "sha1": "0a4209916d6576a1162fdb86df2c54ad18cc78f9"
   },
   {
    "path": "system-images;android-37.2;google_apis_ps16k;x86_64",
-   "revision": "7",
+   "revision": "8",
    "license": "android-sdk-license",
    "minEmulator": "36.5.11",
-   "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-ps16k-37.2_r07.zip",
-   "size": 2433862944,
-   "sha1": "19653fc402b2bafb02d1619006970318820e3431"
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/x86_64-ps16k-37.2_r08.zip",
+   "size": 2443730000,
+   "sha1": "1eabe6f94b96c0cf85dbad439b8eecf0ed780ec0"
+  },
+  {
+   "path": "system-images;android-37.2;google_apis_ps16k;arm64-v8a",
+   "revision": "8",
+   "license": "android-sdk-arm-dbt-license",
+   "minEmulator": "36.5.11",
+   "url": "https://dl.google.com/android/repository/sys-img/google_apis/arm64-v8a-ps16k-37.2_r08.zip",
+   "size": 2363576520,
+   "sha1": "5972bc50311b31cf67d9156f9938049d8ba9c64f"
   }
  ],
  "licenses": {

@@ -1,0 +1,135 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      real:
+        description: Boot a real phone and install the AI (slower)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest }
+          - { name: Mac Apple chip, os: macos-latest }
+          - { name: Mac Intel, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm test
+
+  windows:
+    name: Windows app
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run dist
+      - name: Open it
+        shell: bash
+        env: { PHONEBENCH_CI: windows.png }
+        run: dist/win-unpacked/Phonebench.exe | cat; test -s windows.png
+      - uses: actions/upload-artifact@v7
+        with: { name: Phonebench-windows, path: dist/Phonebench.exe, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: picture-windows, path: windows.png, if-no-files-found: ignore }
+
+  mac:
+    name: Mac apps
+    needs: test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - run: npm run dist:mac
+      - uses: actions/upload-artifact@v7
+        with: { name: Phonebench-mac-arm64, path: dist/Phonebench-mac-arm64.dmg, if-no-files-found: error }
+      - uses: actions/upload-artifact@v7
+        with: { name: Phonebench-mac-x64, path: dist/Phonebench-mac-x64.dmg, if-no-files-found: error }
+
+  open-mac:
+    name: Open it (Mac ${{ matrix.arch }})
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, os: macos-latest }
+          - { arch: x64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: 'Phonebench-mac-${{ matrix.arch }}' }
+      - name: Install from the dmg and open it
+        env: { ARCH: '${{ matrix.arch }}' }
+        run: |
+          hdiutil attach "Phonebench-mac-$ARCH.dmg" -nobrowse -mountpoint /tmp/pb
+          cp -R /tmp/pb/Phonebench.app /Applications/
+          hdiutil detach /tmp/pb
+          codesign --verify --deep --strict --verbose=2 /Applications/Phonebench.app
+          PHONEBENCH_CI="$PWD/mac-$ARCH.png" /Applications/Phonebench.app/Contents/MacOS/Phonebench
+          test -s "mac-$ARCH.png"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'picture-mac-${{ matrix.arch }}', path: 'mac-${{ matrix.arch }}.png', if-no-files-found: ignore }
+
+  # GitHub's Apple chip Macs can't run virtual machines inside them, so the phone boots on an Intel one.
+  real-phone:
+    name: Boot a real phone (Mac Intel)
+    if: inputs.real
+    needs: test
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node scripts/boot-phone.js
+      - uses: actions/upload-artifact@v7
+        with: { name: picture-phone, path: phone.png, if-no-files-found: error }
+
+  real-ai:
+    name: Install the AI (Mac Apple chip)
+    if: inputs.real
+    needs: test
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: node scripts/install-ai.js
+
+  release:
+    name: Draft release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, open-mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { pattern: Phonebench-*, path: out, merge-multiple: true }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "$GITHUB_REF_NAME" --draft --generate-notes --title "Phonebench $GITHUB_REF_NAME" out/* studio-plugin/phonebench-studio.jar
