@@ -619,6 +619,15 @@ function showPrefs() { $('p-sdk').textContent = info.root; $('p-java').textConte
 $('p-short').onclick = async (e) => {
   try { await bench.shortcut(); e.target.textContent = 'Shortcut added'; pet.show('chip'); } catch (err) { $('p-err').textContent = err.message; }
 };
+$('p-debug').onchange = async (e) => {
+  try { await bench.setDebug(e.target.value === 'on'); info.debug = e.target.value === 'on'; pet.show('wrench'); } catch (err) { $('p-err').textContent = err.message; }
+};
+$('p-report').onclick = async (e) => {
+  const b = e.target;
+  b.disabled = true; b.textContent = 'Collecting, this can take a minute'; $('p-err').textContent = '';
+  try { await bench.saveReport(); } catch (err) { $('p-err').textContent = err.message; }
+  b.disabled = false; b.textContent = 'Save debug report';
+};
 $('prefs').onclick = async (e) => {
   const which = e.target.dataset.pick;
   if (!which) return;
@@ -637,6 +646,7 @@ $('warn-help').onclick = () => bench.help();
   info = await bench.init();
   selected = info.device || null;
   $('p-short').hidden = !info.shortcut;
+  $('p-debug').value = info.debug ? 'on' : '';
   if (info.mac) document.querySelectorAll('[data-mac]').forEach((n) => { n.textContent = n.dataset.mac; });
   $('c-os-row').hidden = !info.ios;
   buildPhoneList();

@@ -81,7 +81,7 @@ Dark mode, screenshots, live previews and the log work as they do for Android. O
 | --- | --- |
 | Phones | Click one to select it. They are drawn to scale, and running ones show a live preview. The phone itself opens in its own window. |
 | New device | Creates a phone from 24 presets or a custom size, with Android 7 to 17 |
-| Settings | Changes the Android SDK folder, the Java used for builds and how the cat behaves, and adds a desktop shortcut (Windows) |
+| Settings | Changes the Android SDK folder, the Java used for builds and how the cat behaves, and adds a desktop shortcut (Windows). **Debug logs** and **Save debug report** are for finding out why something fails |
 | Ask the cat | Opens the AI helper |
 | The cat | Click it for a tip about what to do next. It also reacts to what you do. |
 
@@ -187,6 +187,7 @@ Uses [Ollama](https://ollama.com) to run an AI model on your computer. It's free
 | `data/` | Phone presets, and a saved list of Android versions for when Google's can't be reached |
 | `docs/guide.md` | The guide the AI helper answers from |
 | `studio-plugin/` | The plugin's source, build script and built file |
+| `lib/debug.js`, `lib/report.js`, `lib/crash.js` | Debug logs, the debug report and reading macOS crash reports |
 | `lib/platform.js` | What differs between Windows, Intel Macs and Apple chips |
 | `test/` | Tests. Run them with `npm test`. |
 | `scripts/` | An iPhone check to run on a Mac with `node scripts/try-iphone.js`, and its small app |

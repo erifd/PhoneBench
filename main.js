@@ -1,6 +1,7 @@
 'use strict';
 const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const sdk = require('./lib/sdk');
 const avd = require('./lib/avd');
@@ -12,6 +13,7 @@ const { loadCatalog, licenses } = require('./lib/catalog');
 const { isWin, isMac } = require('./lib/platform');
 const ios = require('./lib/ios');
 const xcode = require('./lib/xcode');
+const debug = require('./lib/debug');
 const phones = require('./data/phones.json');
 
 if (!app.requestSingleInstanceLock()) app.exit();
@@ -25,7 +27,8 @@ const same = (a, b) => path.relative(a, b) === '';
 const save = (patch) => { Object.assign(settings, patch); fs.writeFileSync(settingsFile(), JSON.stringify(settings, null, 1)); };
 const root = () => sdk.detectRoot(settings.sdk);
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
-const log = (text, level = '') => send('log', { text, level });
+const log = (text, level = '') => { debug.write(`LOG ${level ? `(${level}) ` : ''}${text}`); send('log', { text, level }); };
+const debugFile = () => path.join(app.getPath('userData'), 'debug.log');
 const getCatalog = () => (catalog ??= loadCatalog());
 
 async function image(p) {
@@ -179,7 +182,7 @@ const api = {
     for (const dir of settings.projects || []) {
       try { known.push(details(dir)); } catch { /* moved or deleted */ }
     }
-    return { root: root(), java: project.findJava(settings.java), phones, projects: known, last: settings.last || {}, device: settings.device, shortcut: isWin, mac: isMac, ios: ios.supported };
+    return { root: root(), java: project.findJava(settings.java), phones, projects: known, last: settings.last || {}, device: settings.device, shortcut: isWin, debug: debug.isOn(), mac: isMac, ios: ios.supported };
   },
   async catalog() {
     const c = await getCatalog();
@@ -334,6 +337,20 @@ const api = {
     });
     if (!ok) throw new Error('Windows did not allow the shortcut.');
   },
+  setDebug(on) {
+    save({ debug: !!on });
+    if (!!on !== debug.isOn()) debug.set(on ? debugFile() : null);
+    log(on ? 'Debug logs are on. Start the phone again, then save the report in Settings.' : 'Debug logs are off.', 'good');
+  },
+  async saveReport() {
+    const { filePath } = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath('documents'), `Phonebench-debug-${new Date().toISOString().slice(0, 16).replace(/[T:]/g, '-')}.txt`), filters: [{ name: 'Text', extensions: ['txt'] }] });
+    if (!filePath) return false;
+    const { makeReport } = require('./lib/report');
+    fs.writeFileSync(filePath, await makeReport({ version: app.getVersion(), root: root(), avdHome: avd.home(), java: project.findJava(settings.java), xcode: ios.xcode(), settings: { ...settings, debugFile: debugFile() } }));
+    log(`Saved ${filePath}`, 'good');
+    shell.showItemInFolder(filePath);
+    return true;
+  },
   cancelBuild: () => { project.cancel(); ios.cancel(); },
   async pickFolder(which) {
     const { filePaths } = await dialog.showOpenDialog(win, { properties: ['openDirectory', 'createDirectory'] });
@@ -359,7 +376,9 @@ const api = {
 for (const [name, fn] of Object.entries(api)) {
   ipcMain.handle(name, async (e, arg) => {
     if (e.senderFrame !== win.webContents.mainFrame) return { error: 'Blocked' };
-    try { return { value: await fn(arg) }; } catch (err) { return { error: err.message }; }
+    // What people ask the AI stays out of the log, and so do the checks that run all the time.
+    if (debug.isOn() && !/^(help|devices$|screen$|studioState$)/.test(name)) debug.write(`ASKED ${name} ${arg === undefined ? '' : JSON.stringify(arg)}`);
+    try { return { value: await fn(arg) }; } catch (err) { debug.write(`FAILED ${name}: ${err.stack}`); return { error: err.message }; }
   });
 }
 
@@ -399,6 +418,9 @@ function offerMove() {
 app.on('second-instance', () => { if (win) { win.restore(); win.focus(); } });
 app.whenReady().then(() => {
   try { settings = JSON.parse(fs.readFileSync(settingsFile(), 'utf8')); } catch { settings = {}; }
+  if (settings.debug) debug.set(debugFile());
+  debug.write(`Phonebench ${app.getVersion()} opened, ${process.platform} ${process.arch}, ${os.release()}`);
+  process.on('uncaughtExceptionMonitor', (e) => { debug.write(`CRASHED ${e.stack}`); debug.flush(); });
   // Mac apps need a menu for Cmd+Q, Cmd+C and Cmd+V to work. Windows doesn't.
   Menu.setApplicationMenu(isMac ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
   if (isMac && app.isPackaged && !process.env.PHONEBENCH_CI && offerMove()) return;
@@ -407,6 +429,7 @@ app.whenReady().then(() => {
     icon: path.join(__dirname, 'ui', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, sandbox: true, nodeIntegration: false },
   });
+  win.webContents.on('console-message', (e) => { if (e.level === 'error') debug.write(`WINDOW ${e.message} (${e.sourceId}:${e.lineNumber})`); });
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   studio.serve(command(), forStudio).catch((e) => log(`Android Studio can't connect: ${e.message}`, 'error'));
@@ -415,4 +438,4 @@ app.whenReady().then(() => {
 });
 app.on('window-all-closed', () => app.quit());
 // Running phones stay open on purpose, so Android Studio can keep using them.
-app.on('will-quit', () => { installing?.abort(); project.cancel(); device.stopLog(); ios.cancel(); ios.stopLog(); helper.close(); });
+app.on('will-quit', () => { installing?.abort(); project.cancel(); device.stopLog(); ios.cancel(); ios.stopLog(); helper.close(); debug.set(null); });

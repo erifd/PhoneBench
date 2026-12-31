@@ -114,6 +114,9 @@
     <label>Java for builds<span class="join"><output id="p-java"></output><button type="button" data-pick="java">Change</button></span></label>
     <label>Cat<select id="p-cat"><option value="talk">Helps and talks</option><option value="quiet">Helps quietly</option><option value="nap">Sleeps all day</option></select></label>
     <button type="button" id="p-short" hidden>Add desktop shortcut</button>
+    <label>Debug logs<select id="p-debug"><option value="">Off</option><option value="on">On</option></select></label>
+    <p class="hint">Writes down everything Phonebench runs. To report a problem, turn this on, make the problem happen again, then save the report. It can include folder names and your app's log, so read it before you share it.</p>
+    <button type="button" id="p-report">Save debug report</button>
     <p class="err" id="p-err" role="alert"></p>
     <footer><button class="primary">Done</button></footer>
   </form>

@@ -106,6 +106,9 @@ Java for builds is the JDK used by Gradle.
 Cat chooses whether the cat talks, helps quietly or sleeps.
 On Windows, Add desktop shortcut puts Phonebench on your desktop. On a Mac, keep it in Applications and drag it to the Dock.
 
+## Debug logs and reports
+Turn on Debug logs in Settings when something goes wrong and the log doesn't say why. Phonebench then writes down every program it runs and the emulator gives full details. Make the problem happen again, then click Save debug report. It makes one text file with the logs, recent emulator crashes and facts about the computer. Read it before you share it, because it can include folder names and your app's log. Turn Debug logs off again afterwards.
+
 ## The bench and the cat
 Phones are drawn to scale and the holes in the wall are 1 cm apart. The window shows the time of day. Click the cat for a quick tip about what to do next. The cat sleeps when every phone is off.
 
