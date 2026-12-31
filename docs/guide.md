@@ -128,6 +128,9 @@ To make a new iPhone app, use File, New, Project in Xcode, then add it to Phoneb
 For breakpoints, choose your app's normal scheme and pick your Phonebench iPhone from the device list in Xcode.
 There is no plugin for Xcode, because Apple only allows ones that edit text.
 
+## Android files on an external drive
+Android files are large, so on a Mac you can keep them on an external drive. Format the drive as APFS, not exFAT, because Mac programs often don't run properly from exFAT. Formatting erases the drive.
+
 ## Phonebench on a Mac
 Download Phonebench-mac.dmg. The same file works on Macs with an Apple chip and on Intel Macs. Open it and drag Phonebench into Applications.
 The first time, macOS says it cannot check the app. Click Done, open System Settings, Privacy and Security, scroll down and click Open Anyway.
