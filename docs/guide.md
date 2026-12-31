@@ -132,7 +132,9 @@ For breakpoints, choose your app's normal scheme and pick your Phonebench iPhone
 There is no plugin for Xcode, because Apple only allows ones that edit text.
 
 ## Android files on an external drive
-Android files are large, so on a Mac you can keep them on an external drive. Format the drive as APFS, not exFAT, because Mac programs often don't run properly from exFAT. Formatting erases the drive.
+Android files are large, so on a Mac you can keep them on an external drive. The emulator and the phones need the APFS format. On an exFAT drive the emulator can get stuck or crash.
+Formatting a drive as APFS in Disk Utility erases it. To keep what is on it, make an APFS disk image on the drive instead: in Disk Utility choose File, New Image, Blank Image, save it on the drive, choose the APFS format and the sparse bundle disk image type. Open the image, make a folder in it, and choose that folder as the Android SDK folder in Settings. Open the image again after each restart, before Phonebench.
+Phones are kept in the .android folder in your home folder, not in the SDK folder. If you moved that to another drive, it needs APFS too.
 
 ## Phonebench on a Mac
 Download Phonebench-mac.dmg. The same file works on Macs with an Apple chip and on Intel Macs. Open it and drag Phonebench into Applications.

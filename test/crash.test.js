@@ -4,7 +4,7 @@ const assert = require('node:assert');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { crashReason, driveOf, readReport } = require('../lib/crash');
+const { crashReason, driveOf, driveProblem, readReport } = require('../lib/crash');
 
 const report = (x) => `${JSON.stringify({ app_name: 'qemu' })}\n${JSON.stringify(x, null, 1)}`;
 
@@ -27,4 +27,13 @@ test('crash: knows which drive a folder is on', () => {
   assert.deepEqual(driveOf('/Volumes/SSK Drive/andoid/emulator', mounts), { at: '/Volumes/SSK Drive', type: 'exfat' });
   assert.equal(driveOf('/Volumes/SSK/x', mounts).type, 'hfs');
   assert.equal(driveOf('/Users/a/Library/Android/sdk', mounts).type, 'apfs');
+});
+
+test('crash: warns about everything that is on an exFAT drive', async () => {
+  const at = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'drv-')));
+  for (const d of ['emulator', 'avd']) fs.mkdirSync(path.join(at, d));
+  const f = { emulator: path.join(at, 'emulator'), phones: path.join(at, 'avd') };
+  assert.match(await driveProblem(f, `/dev/d1 on / (apfs, local)\n/dev/d2 on ${at} (exfat, local, fskit)`), /^Your emulator and phones are on "drv-.*exfat/);
+  assert.match(await driveProblem({ phones: f.phones }, `/dev/d2 on ${at} (exfat, local)`), /^Your phones are on/);
+  assert.equal(await driveProblem(f, `/dev/d2 on ${at} (apfs, local)`), null);
 });

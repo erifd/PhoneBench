@@ -245,7 +245,7 @@ const api = {
       if (!fs.existsSync(path.join(root(), img))) throw new Error(`The Android ${d.api} system image is missing. Create a new device with that version to download it again.`);
     }
     log(`Starting ${d.name}`, 'cmd');
-    await device.start(root(), d, { wipe, cold });
+    await device.start(root(), d, { wipe, cold }, log);
     log(`${d.name} is ready.`, 'good');
   },
   stop: (id) => (ios.owns(id) ? ios.stop(id) : device.stop(root(), id)),

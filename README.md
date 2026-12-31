@@ -161,7 +161,7 @@ Uses [Ollama](https://ollama.com) to run an AI model on your computer. It's free
 | "No Java found" | Install Android Studio, or choose a JDK 17 or newer in Settings |
 | The app won't install because of native code | Add `x86_64` (Windows, Intel Mac) or `arm64-v8a` (Apple chip) to `abiFilters`. On Windows and Intel Macs, a phone with Google services and Android 11 or newer may also work. |
 | Windows warns about the exe | It isn't code-signed. Click **More info > Run anyway**. |
-| The emulator closes right away on a Mac | Read the log: it says why macOS stopped it. If your Android files are on an external drive, format it as APFS, which erases it. exFAT drives often can't run Mac programs properly. |
+| The emulator closes or gets stuck on a Mac | Read the log: it says why macOS stopped it. If your Android files or phones are on an external drive, it needs to be APFS. [The guide](docs/guide.md) explains how to do that without erasing the drive. |
 | macOS won't open the app | See step 3 under [Mac](#mac) |
 
 `docs/guide.md` covers more.
